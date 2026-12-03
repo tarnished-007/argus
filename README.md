@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ad Radar
 
-## Getting Started
+Private competitor-ad research and creative tool.
 
-First, run the development server:
+## Tools
+- **Dashboard**: top ads to learn from, ads rising fast, volume by competitor, format mix.
+- **Ads Finder**: search the Meta Ad Library (any country) and filter every collected ad. Each ad gets a **winning score** (0-100) from days running, number of versions, still active, and EU reach.
+- **Competitors**: watchlist. Refresh pulls every live ad; a daily job keeps it current and notes new and switched-off ads.
+- **Native Ads**: ads that send traffic to advertorials, listicles, quizzes and blog posts.
+- **Store Spy**: any Shopify competitor's catalogue, prices, discounts, launches and price changes.
+- **Swipe File**: saved ads in boards with notes and a Claude breakdown (hook, angle, format, audience, structure, how we could use it).
+- **Hook & Brief Lab**: hooks and ready-to-shoot briefs from your swipe file.
+- **ROAS Calculator**: break-even ROAS and CPA, target ROAS, profit ladder.
 
-```bash
+## Data sources
+| Source | Covers | Key |
+|---|---|---|
+| Meta Ad Library API (official, free) | Ads shown in the EU/UK, with EU reach | `META_APP_ID`, `META_APP_SECRET`, `META_ACCESS_TOKEN` |
+| Apify Ad Library scraper | All countries incl. US, video/image, versions | `APIFY_TOKEN` |
+| Shopify `/products.json` | Competitor catalogues | none |
+| Claude API | Breakdowns, hooks, briefs | `ANTHROPIC_API_KEY` |
+
+## Run locally
+```
+npm install
+cp .env.example .env.local   # fill in keys
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy (Vercel)
+1. Import this repo in Vercel.
+2. Storage → add **Turso** (free) so `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are set.
+3. Add the other variables from `.env.example` (at least `APP_PASSWORD`).
+4. Deploy. The daily refresh runs from `vercel.json`.
