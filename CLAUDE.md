@@ -15,8 +15,8 @@ Private competitor-ad research tool built by Sohaib for his Oh My Block creative
 ## Stack
 - Next.js 15 App Router + TypeScript + Tailwind v4, server actions, recharts, lucide-react.
 - Database: Turso (libsql). Local dev uses `file:argus.db` when TURSO_* are empty.
-- Hosting: Vercel project `tarnished2/ad-radar` (Hobby plan). GitHub repo `tarnished-007/ad-radar`, branch `main`. Vercel is NOT connected to GitHub, so pushing does not deploy; deploy with the CLI.
-- Domain: Cloudflare DNS, CNAME `argus` -> `cname.vercel-dns.com` (DNS only). Old URL ad-radar-amber.vercel.app still works.
+- Hosting: Vercel project `tarnished2/argus` (Hobby plan). GitHub repo `tarnished-007/argus` (public; renamed from ad-radar Dec 4 2026, old links redirect), branch `main`. Vercel is NOT connected to GitHub, so pushing does not deploy; deploy with the CLI.
+- Domain: Cloudflare DNS, CNAME `argus` -> `cname.vercel-dns.com` (DNS only). Old Vercel URL ad-radar-amber.vercel.app is still attached and works (left from the old name).
 - Crons (vercel.json): `/api/cron` 05:00 UTC daily, `/api/cron?collect=1` 05:30 UTC (collects finished Apify runs).
 
 ## Env vars (names only; values live in Vercel)
@@ -29,7 +29,7 @@ cd $HOME\Documents\argus      # or wherever this repo is cloned, e.g. I:\wokflow
 git pull origin main
 vercel --prod
 ```
-First time in a fresh clone: `vercel link --yes --project ad-radar --scope tarnished2`.
+First time in a fresh clone: `vercel link --yes --project argus --scope tarnished2`.
 Local dev: `npm install`, `npm run dev`. Always `npm run build` before deploying (lint errors fail the build).
 
 ## Data sources and costs
