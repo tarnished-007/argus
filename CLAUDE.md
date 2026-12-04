@@ -19,8 +19,8 @@ Private competitor-ad research tool built by Sohaib for his Oh My Block creative
 - Crons (vercel.json): `/api/cron` 05:00 UTC daily, `/api/cron?collect=1` 05:30 UTC (collects finished Apify runs).
 
 ## Env vars (names only; values live in Vercel)
-APP_PASSWORD (admin), VIEWER_PASSWORD (read-only client login, optional), CRON_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, META_APP_ID, META_APP_SECRET, META_ACCESS_TOKEN (not set yet: Meta showed "Feature unavailable" for the new app), APIFY_TOKEN, optional APIFY_ACTOR, META_GRAPH_VERSION.
-Vercel shows "Needs Attention" on the two TURSO_* vars (added by the Turso integration). App works; likely a "mark as Sensitive" or rotate prompt. Not resolved yet.
+APP_PASSWORD (admin), VIEWER_PASSWORD (read-only client login, optional), CRON_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, META_APP_ID, META_APP_SECRET, META_ACCESS_TOKEN (not set: Meta showed "Feature unavailable" for the app; only adds EU/UK reach, US ads come from Apify. NYX reminder Dec 8 2026 to decide on it), APIFY_TOKEN, optional APIFY_ACTOR, META_GRAPH_VERSION.
+Vercel shows "Needs Attention" on the two TURSO_* vars (added by the Turso integration): "looks like a secret, but its value is visible... rotate and save as a secret". The app works. The URL isn't really a secret; the auth token is. Low risk because only Sohaib can open the Vercel project. Sohaib decided Dec 4 2026 to leave it as it is; don't bring it up again.
 
 ## Deploy (on Sohaib's PC)
 ```
@@ -41,7 +41,7 @@ Local dev: `npm install`, `npm run dev`. Always `npm run build` before deploying
 One password box on /login; the password decides the role (`src/lib/auth.ts`, `src/lib/role.ts`, `src/middleware.ts`):
 - APP_PASSWORD = admin, can do everything.
 - VIEWER_PASSWORD = view only: no Settings page, no add/edit/delete/refresh, no swipe-file saves. Every mutating server action calls `requireAdmin()`.
-Status: Jules currently has the admin password. Plan: set VIEWER_PASSWORD to the password Jules already has and change APP_PASSWORD to a new one for Sohaib, then redeploy. Not done yet.
+Status: DONE (confirmed by Sohaib Dec 4 2026). Jules's password opens view-only, Sohaib's opens admin.
 
 ## Features (sidebar)
 - Dashboard: what's winning, setup checklist (admin only), charts.
@@ -59,7 +59,5 @@ Status: Jules currently has the admin password. Plan: set VIEWER_PASSWORD to the
 Dark glass UI. Tokens in `src/app/globals.css`: canvas #070706, fg #f0f0ec, sub #cacac4, muted #9c9c96, lime #d6ff41, lime-ink #0a0a08, hot #ff9a3d. Utilities: glass, card, btn-primary/btn-brand (lime gradient), btn-ghost, input, chip, tab-on/tab-off, accent-lime (text on lime must use lime-ink, never white). Floating glass sidebar. Icon: many-eyed Argus mark, lime on a warm dark rounded tile, no ring (`src/app/icon.svg`, `public/argus-mark.svg`). App name constant in `src/lib/brand.ts`.
 
 ## Open items
-- Set the view-only login (see Roles).
-- META_ACCESS_TOKEN still missing.
-- Check what Vercel's "Needs Attention" on TURSO_* wants.
+- META_ACCESS_TOKEN: Sohaib decides after his NYX reminder on Dec 8 2026 (get it, or drop it for good).
 - Optional ideas from the TrendTrack comparison (not requested yet): landing page gallery, video transcript search, competitor email library, TikTok/Google ads (Sohaib said skip for now).
