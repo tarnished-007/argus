@@ -1,27 +1,77 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-ink: #0f1115;
-  --color-ink-2: #1a1d24;
-  --color-line: #e7e7ec;
-  --color-muted: #6b6f7b;
-  --color-canvas: #f6f6f8;
-  --color-brand: #5b4cf0;
-  --color-brand-soft: #eeecff;
-  --color-hot: #ff6a3d;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-fg: #f0f0ec;
+  --color-sub: #cacac4;
+  --color-muted: #9c9c96;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-canvas: #070706;
+  --color-lime: #d6ff41;
+  --color-lime-ink: #0a0a08;
+  --color-glass: rgb(10 10 8 / 0.42);
+  --color-hot: #ff9a3d;
 }
 
-html, body { background: var(--color-canvas); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html { color: var(--color-fg); background: radial-gradient(120% 80% at 0% 0%, rgba(214,255,65,.025), transparent 70%), radial-gradient(120% 90% at 100% 100%, rgba(139,92,246,.035), transparent 70%), #070706; background-attachment: fixed; }
+body { background: transparent; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: rgb(214 255 65 / 0.35); }
+select option { background: #1a1a18; color: var(--color-fg); }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 6px; }
+button:active:not(:disabled), a.btn-primary:active, a.btn-ghost:active { transform: scale(.97); }
+:focus-visible { outline: 2px solid rgba(214,255,65,.7); outline-offset: 2px; }
 
-@utility card { @apply rounded-2xl border border-line bg-white; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed bg-ink text-white hover:bg-ink-2; }
-@utility btn-brand { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed bg-brand text-white hover:opacity-90; }
-@utility btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition disabled:opacity-50 disabled:cursor-not-allowed border border-line bg-white text-ink hover:bg-zinc-50; }
-@utility input { @apply w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/10; }
+@utility glass {
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+  backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 20px 60px -20px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.07);
+}
+@utility card {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  background: linear-gradient(160deg, rgba(255,255,255,.065) 0%, rgba(255,255,255,.025) 55%, rgba(255,255,255,.035) 100%), rgba(10,10,8,.42);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 6px 20px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07);
+  &::before {
+    content: ""; position: absolute; inset: -1px; padding: 1px; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.05) 38%, rgba(255,255,255,.03) 62%, rgba(214,255,65,.14));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; opacity: .8;
+  }
+}
+@utility inner { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); backdrop-filter: blur(10px); }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed;
+  background: linear-gradient(180deg, #e2ff6e, #c8f02a); color: #0a0a08;
+  box-shadow: 0 4px 14px -6px rgba(214,255,65,.5), inset 0 1px 0 rgba(255,255,255,.45);
+  &:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px -6px rgba(214,255,65,.6), inset 0 1px 0 rgba(255,255,255,.45); }
+}
+@utility btn-brand {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed;
+  background: linear-gradient(180deg, #e2ff6e, #c8f02a); color: #0a0a08;
+  box-shadow: 0 4px 14px -6px rgba(214,255,65,.5), inset 0 1px 0 rgba(255,255,255,.45);
+  &:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 18px -6px rgba(214,255,65,.6), inset 0 1px 0 rgba(255,255,255,.45); }
+}
+@utility btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-fg transition disabled:opacity-50 disabled:cursor-not-allowed;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(12px);
+  &:hover:not(:disabled) { background: rgba(255,255,255,.1); }
+}
+@utility input {
+  @apply w-full rounded-xl px-3 py-2 text-sm text-fg outline-none placeholder:text-white/30;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09);
+  &:focus { border-color: rgba(214,255,65,.5); box-shadow: 0 0 0 4px rgba(214,255,65,.08); }
+}
 @utility label { @apply mb-1 block text-xs font-medium text-muted; }
-@utility chip { @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium; }
-@utility h1 { @apply text-2xl font-semibold tracking-tight; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold backdrop-blur; }
+@utility h1 { @apply text-3xl font-bold tracking-tight md:text-[40px] md:leading-tight; }
 @utility sub { @apply text-sm text-muted; }
+@utility tab-on { @apply bg-lime font-semibold text-lime-ink shadow-[0_4px_14px_-6px_rgba(214,255,65,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]; }
+@utility tab-off { @apply text-muted hover:bg-white/5 hover:text-fg; }
+@utility accent-lime { background: linear-gradient(180deg, #e2ff6e, #c8f02a) !important; color: #0a0a08; box-shadow: 0 4px 14px -6px rgba(214,255,65,.5), inset 0 1px 0 rgba(255,255,255,.45) !important; &::before { display: none; } }
+@utility text-gradient-lime { background: linear-gradient(100deg, #f6ffd6, #d6ff41 45%, #9be15d); -webkit-background-clip: text; background-clip: text; color: transparent; }

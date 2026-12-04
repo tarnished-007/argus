@@ -41,23 +41,23 @@ export default async function BrandsPage() {
         {brands.length === 0 && <Empty title="No competitors yet">Add Souper Cubes, Bentgo, Little Spoon, The Family Freezer and your own brand to start.</Empty>}
         {brands.map((b) => (
           <div key={b.id} className="card flex flex-wrap items-center gap-4 p-4">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-base font-semibold text-brand">{b.name.slice(0, 1)}</div>
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-lime/10 text-base font-semibold text-lime">{b.name.slice(0, 1)}</div>
             <div className="min-w-48 flex-1">
               <div className="flex items-center gap-2">
                 <Link href={`/ads?brand=${b.id}&scope=watchlist`} className="font-semibold hover:underline">{b.name}</Link>
-                {b.is_own ? <span className="chip bg-ink text-white border-ink">Us</span> : null}
-                {b.category && <span className="chip bg-zinc-100 text-zinc-600 border-zinc-200">{b.category}</span>}
+                {b.is_own ? <span className="chip bg-lime text-lime-ink border-lime">Us</span> : null}
+                {b.category && <span className="chip bg-white/10 text-white/70 border-white/15">{b.category}</span>}
               </div>
               <div className="mt-0.5 text-xs text-muted">
                 {b.countries} · {b.page_ids ? `${b.page_ids.split(",").length} page(s)` : `search “${b.search_terms || b.name}”`} {b.domain && `· ${b.domain}`} · refreshed {fmtDate(b.last_synced_at)}
               </div>
             </div>
             <div className="grid grid-cols-5 gap-4 text-center text-xs text-muted">
-              <div><div className="text-lg font-semibold text-ink tabular-nums">{b.active || 0}</div>active</div>
-              <div><div className="text-lg font-semibold text-emerald-600 tabular-nums">{b.winners || 0}</div>winners</div>
-              <div><div className="text-lg font-semibold text-ink tabular-nums">{b.fresh || 0}</div>new 7d</div>
-              <div><div className="text-lg font-semibold text-ink tabular-nums">{b.active ? Math.round(((b.videos || 0) / b.active) * 100) : 0}%</div>video</div>
-              <div><div className="text-lg font-semibold text-ink tabular-nums">{b.longest ? Math.round((Date.now() - new Date(b.longest).getTime()) / 86400000) : 0}d</div>oldest live</div>
+              <div><div className="text-lg font-semibold text-fg tabular-nums">{b.active || 0}</div>active</div>
+              <div><div className="text-lg font-semibold text-emerald-400 tabular-nums">{b.winners || 0}</div>winners</div>
+              <div><div className="text-lg font-semibold text-fg tabular-nums">{b.fresh || 0}</div>new 7d</div>
+              <div><div className="text-lg font-semibold text-fg tabular-nums">{b.active ? Math.round(((b.videos || 0) / b.active) * 100) : 0}%</div>video</div>
+              <div><div className="text-lg font-semibold text-fg tabular-nums">{b.longest ? Math.round((Date.now() - new Date(b.longest).getTime()) / 86400000) : 0}d</div>oldest live</div>
             </div>
             <div className="flex items-start gap-2">
               <RefreshBrand id={b.id} pending={!!b.pending_run} />

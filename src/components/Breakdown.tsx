@@ -27,7 +27,7 @@ export default function Breakdown({ adId, initial, enabled }: { adId: string; in
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {busy ? "Analysing…" : "Break down this ad"}
         </button>
         {!enabled && <p className="mt-2 text-xs text-muted">Add the Claude key in Settings to turn this on.</p>}
-        {err && <p className="mt-2 text-xs text-rose-600">{err}</p>}
+        {err && <p className="mt-2 text-xs text-rose-400">{err}</p>}
       </div>
     );
 
@@ -37,9 +37,9 @@ export default function Breakdown({ adId, initial, enabled }: { adId: string; in
   ];
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line bg-brand-soft/50 px-5 py-3">
-        <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles size={15} className="text-brand" /> AI creative breakdown</div>
-        <button onClick={run} disabled={busy} className="text-xs text-muted hover:text-ink">{busy ? "Re-analysing…" : "Re-run"}</button>
+      <div className="flex items-center justify-between border-b border-line bg-lime/10 px-5 py-3">
+        <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles size={15} className="text-lime" /> AI creative breakdown</div>
+        <button onClick={run} disabled={busy} className="text-xs text-muted hover:text-fg">{busy ? "Re-analysing…" : "Re-run"}</button>
       </div>
       <dl className="divide-y divide-line">
         {rows.map(([k, v]) => (
@@ -50,7 +50,7 @@ export default function Breakdown({ adId, initial, enabled }: { adId: string; in
         <div><div className="label">Structure</div><ol className="list-decimal space-y-1 pl-5">{data.structure.map((s, i) => <li key={i}>{s}</li>)}</ol></div>
         <div><div className="label">Why it works</div><p>{data.why_it_works}</p></div>
         <div><div className="label">Watch-outs</div><p>{data.watch_outs}</p></div>
-        <div className="rounded-xl bg-ink p-4 text-white">
+        <div className="rounded-xl border border-lime/25 bg-lime/10 p-4 text-fg">
           <div className="mb-1 text-xs font-medium text-white/60">How we could use it</div>
           <p>{data.adaptation_for_our_brand}</p>
           <div className="mt-3 text-xs font-medium text-white/60">Hook ideas for us</div>

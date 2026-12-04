@@ -82,7 +82,7 @@ export default function RoasCalculator() {
 
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-3">
-          <div className="card bg-ink p-5 text-white">
+          <div className="card accent-lime p-5">
             <div className="text-xs text-white/60">Break-even ROAS</div>
             <div className="mt-1 text-4xl font-semibold tabular-nums">{Number.isFinite(r.beRoas) ? r.beRoas.toFixed(2) : "∞"}</div>
             <div className="mt-1 text-xs text-white/50">Below this, every sale loses money</div>
@@ -94,15 +94,15 @@ export default function RoasCalculator() {
           </div>
           <div className="card p-5">
             <div className="text-xs text-muted">ROAS for {v.targetMargin}% profit</div>
-            <div className="mt-1 text-4xl font-semibold tabular-nums text-brand">{Number.isFinite(r.targetRoas) ? r.targetRoas.toFixed(2) : "∞"}</div>
+            <div className="mt-1 text-4xl font-semibold tabular-nums text-lime">{Number.isFinite(r.targetRoas) ? r.targetRoas.toFixed(2) : "∞"}</div>
             <div className="mt-1 text-xs text-muted">CPA must stay under {m(Math.max(0, r.targetCpa))}</div>
           </div>
         </div>
 
-        <div className={clsx("card p-5", curProfit >= 0 ? "border-emerald-200 bg-emerald-50/50" : "border-rose-200 bg-rose-50/50")}>
+        <div className={clsx("card p-5", curProfit >= 0 ? "border-emerald-400/30 bg-emerald-400/10" : "border-rose-400/30 bg-rose-400/10")}>
           <div className="text-sm">
             At your current ROAS of <b>{v.currentRoas}</b> (CPA ≈ {m(r.currentCpa)}), {m(v.spend)} of monthly spend makes{" "}
-            <b className={curProfit >= 0 ? "text-emerald-700" : "text-rose-700"}>{m(curProfit)}</b> {curProfit >= 0 ? "profit" : "loss"} on first orders.
+            <b className={curProfit >= 0 ? "text-emerald-300" : "text-rose-300"}>{m(curProfit)}</b> {curProfit >= 0 ? "profit" : "loss"} on first orders.
             {" "}With repeat buyers ({v.repeat} orders each) break-even drops to <b>{Number.isFinite(r.ltvBeRoas) ? r.ltvBeRoas.toFixed(2) : "∞"}</b>.
           </div>
         </div>
@@ -116,12 +116,12 @@ export default function RoasCalculator() {
                 const p = r.profitAt(x);
                 const max = Math.max(...ladder.map((y) => Math.abs(r.profitAt(y))));
                 return (
-                  <tr key={x} className={clsx(Math.abs(x - r.beRoas) < 0.25 && "bg-amber-50/60")}>
+                  <tr key={x} className={clsx(Math.abs(x - r.beRoas) < 0.25 && "bg-lime/10")}>
                     <td className="px-5 py-2 font-medium tabular-nums">{x.toFixed(1)}</td>
                     <td className="tabular-nums">{m(v.spend * x)}</td>
                     <td className="tabular-nums">{m(v.price / x)}</td>
-                    <td className={clsx("font-medium tabular-nums", p >= 0 ? "text-emerald-700" : "text-rose-600")}>{m(p)}</td>
-                    <td className="w-1/3 pr-5"><div className="h-2 rounded-full bg-zinc-100"><div className={clsx("h-2 rounded-full", p >= 0 ? "bg-emerald-500" : "bg-rose-400")} style={{ width: `${(Math.abs(p) / (max || 1)) * 100}%` }} /></div></td>
+                    <td className={clsx("font-medium tabular-nums", p >= 0 ? "text-emerald-300" : "text-rose-400")}>{m(p)}</td>
+                    <td className="w-1/3 pr-5"><div className="h-2 rounded-full bg-white/10"><div className={clsx("h-2 rounded-full", p >= 0 ? "bg-emerald-500" : "bg-rose-400")} style={{ width: `${(Math.abs(p) / (max || 1)) * 100}%` }} /></div></td>
                   </tr>
                 );
               })}

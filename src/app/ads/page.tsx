@@ -56,7 +56,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
 
       <div className="mt-3 flex gap-1 text-sm">
         {[["watchlist", "My competitors"], ["search", "Everything found"]].map(([k, l]) => (
-          <Link key={k} href={qs({ scope: k, page: undefined })} className={`rounded-lg px-3 py-1.5 ${scope === k ? "bg-ink text-white" : "text-muted hover:bg-white"}`}>{l}</Link>
+          <Link key={k} href={qs({ scope: k, page: undefined })} className={`rounded-full px-3.5 py-1.5 ${scope === k ? "tab-on" : "tab-off"}`}>{l}</Link>
         ))}
       </div>
 

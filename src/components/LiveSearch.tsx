@@ -56,7 +56,7 @@ export default function LiveSearch() {
         </select>
       </div>
       <button className="btn-primary md:w-32" disabled={busy}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />} Search</button>
-      {msg && <div className={`text-xs md:basis-full ${msg.ok ? "text-muted" : "text-rose-600"}`}>{msg.text}</div>}
+      {msg && <div className={`text-xs md:basis-full ${msg.ok ? "text-muted" : "text-rose-400"}`}>{msg.text}</div>}
     </form>
   );
 }

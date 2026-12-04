@@ -3,14 +3,15 @@ import { metaStatus } from "@/lib/meta";
 import { apifyEnabled } from "@/lib/apify";
 import { brandProfile, claudeEnabled, MODEL } from "@/lib/claude";
 import { PageHeader } from "@/components/ui";
-import { ExtendToken, ProfileForm } from "@/components/SettingsForms";
+import { BackgroundForm, ExtendToken, ProfileForm } from "@/components/SettingsForms";
+import { background } from "@/lib/background";
 
 export const dynamic = "force-dynamic";
 
 function Row({ ok, title, detail, vars, children }: { ok: boolean; title: string; detail: string; vars: string; children?: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-start gap-4 p-5">
-      <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${ok ? "bg-emerald-100 text-emerald-700" : "bg-zinc-100 text-zinc-400"}`}>{ok ? <Check size={16} /> : <X size={16} />}</div>
+      <div className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${ok ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-white/40"}`}>{ok ? <Check size={16} /> : <X size={16} />}</div>
       <div className="min-w-60 flex-1">
         <div className="font-semibold">{title}</div>
         <div className="sub">{detail}</div>
@@ -24,6 +25,7 @@ function Row({ ok, title, detail, vars, children }: { ok: boolean; title: string
 export default async function SettingsPage() {
   const meta = await metaStatus();
   const profile = await brandProfile();
+  const bg = await background();
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader title="Settings" sub="Keys live in the hosting settings (Vercel → Project → Settings → Environment Variables), never in the app itself." />
@@ -35,6 +37,12 @@ export default async function SettingsPage() {
         <Row ok={claudeEnabled()} title="Claude" detail={`Ad breakdowns, hooks and briefs. Model: ${MODEL}.`} vars="ANTHROPIC_API_KEY" />
         <Row ok={!!process.env.TURSO_DATABASE_URL} title="Database" detail={process.env.TURSO_DATABASE_URL ? "Cloud database connected." : "Using a local file. Add a Turso database for the online version."} vars="TURSO_DATABASE_URL · TURSO_AUTH_TOKEN" />
         <Row ok={!!process.env.APP_PASSWORD} title="Password" detail="Keeps the app private." vars="APP_PASSWORD" />
+      </div>
+
+      <div className="card mt-6 p-5">
+        <div className="font-semibold">Background</div>
+        <p className="sub mb-4">Upload any image. It sits behind the glass panels on every page.</p>
+        <BackgroundForm current={bg.url} dim={bg.dim} blur={bg.blur} />
       </div>
 
       <div className="card mt-6 p-5">

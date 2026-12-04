@@ -23,7 +23,7 @@ export function AddStore() {
     >
       <div className="flex-1"><label className="label">Competitor website (Shopify stores)</label><input className="input" value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="soupercubes.com" /></div>
       <button className="btn-primary" disabled={busy || !domain}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} Spy on store</button>
-      {msg && <p className={`text-xs sm:basis-full ${msg.ok ? "text-muted" : "text-rose-600"}`}>{msg.t}</p>}
+      {msg && <p className={`text-xs sm:basis-full ${msg.ok ? "text-muted" : "text-rose-400"}`}>{msg.t}</p>}
     </form>
   );
 }
@@ -34,7 +34,7 @@ export function StoreActions({ domain }: { domain: string }) {
   const [err, setErr] = useState("");
   return (
     <div className="flex items-center gap-2">
-      {err && <span className="text-xs text-rose-600">{err}</span>}
+      {err && <span className="text-xs text-rose-400">{err}</span>}
       <button className="btn-ghost" disabled={busy} onClick={async () => { setBusy(true); const r = await addStore(domain); if (!r.ok) setErr(r.error); setBusy(false); router.refresh(); }}>
         {busy ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Refresh
       </button>

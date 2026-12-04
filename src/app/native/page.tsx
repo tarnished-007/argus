@@ -31,8 +31,8 @@ export default async function NativePage({ searchParams }: { searchParams: Promi
           <div className="space-y-2">
             {counts.map((c) => (
               <Link key={c.landing_type} href={NATIVE_TYPES.includes(c.landing_type) ? `/native?type=${c.landing_type}` : "#"} className="block text-sm">
-                <div className="flex justify-between"><span className={NATIVE_TYPES.includes(c.landing_type) ? "font-medium text-violet-700" : ""}>{c.landing_type}</span><span className="tabular-nums text-muted">{c.n} · {Math.round((Number(c.n) / total) * 100)}%</span></div>
-                <div className="mt-1 h-1.5 rounded-full bg-zinc-100"><div className={`h-1.5 rounded-full ${NATIVE_TYPES.includes(c.landing_type) ? "bg-violet-500" : "bg-zinc-300"}`} style={{ width: `${(Number(c.n) / total) * 100}%` }} /></div>
+                <div className="flex justify-between"><span className={NATIVE_TYPES.includes(c.landing_type) ? "font-medium text-violet-300" : ""}>{c.landing_type}</span><span className="tabular-nums text-muted">{c.n} · {Math.round((Number(c.n) / total) * 100)}%</span></div>
+                <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className={`h-1.5 rounded-full ${NATIVE_TYPES.includes(c.landing_type) ? "bg-violet-400" : "bg-white/25"}`} style={{ width: `${(Number(c.n) / total) * 100}%` }} /></div>
               </Link>
             ))}
             {!counts.length && <p className="sub">No ads collected yet.</p>}
@@ -43,7 +43,7 @@ export default async function NativePage({ searchParams }: { searchParams: Promi
           <ul className="space-y-2 text-sm">
             {pages.map((p) => (
               <li key={p.link_url}>
-                <a href={p.link_url} target="_blank" rel="noreferrer" className="line-clamp-1 text-brand hover:underline">{p.link_url.replace(/^https?:\/\//, "")}</a>
+                <a href={p.link_url} target="_blank" rel="noreferrer" className="line-clamp-1 text-lime hover:underline">{p.link_url.replace(/^https?:\/\//, "")}</a>
                 <div className="text-xs text-muted">{p.page_name} · {p.n} ads point here</div>
               </li>
             ))}
@@ -52,8 +52,8 @@ export default async function NativePage({ searchParams }: { searchParams: Promi
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-1 text-sm">
-        <Link href="/native" className={`rounded-lg px-3 py-1.5 ${!sp.type ? "bg-ink text-white" : "text-muted hover:bg-white"}`}>All native</Link>
-        {NATIVE_TYPES.map((t) => <Link key={t} href={`/native?type=${t}`} className={`rounded-lg px-3 py-1.5 ${sp.type === t ? "bg-ink text-white" : "text-muted hover:bg-white"}`}>{t}</Link>)}
+        <Link href="/native" className={`rounded-full px-3.5 py-1.5 ${!sp.type ? "tab-on" : "tab-off"}`}>All native</Link>
+        {NATIVE_TYPES.map((t) => <Link key={t} href={`/native?type=${t}`} className={`rounded-full px-3.5 py-1.5 ${sp.type === t ? "tab-on" : "tab-off"}`}>{t}</Link>)}
       </div>
       <div className="mt-4">
         {ads.length ? (

@@ -5,7 +5,7 @@ export async function middleware(req: NextRequest) {
   const pw = process.env.APP_PASSWORD;
   if (!pw) return NextResponse.next();
   const { pathname } = req.nextUrl;
-  if (pathname === "/login" || pathname === "/api/login" || pathname === "/api/cron") return NextResponse.next();
+  if (pathname === "/login" || pathname === "/api/login" || pathname === "/api/cron" || pathname === "/api/bg" || pathname.startsWith("/bg/")) return NextResponse.next();
   if (req.cookies.get("ar_auth")?.value === (await passwordHash(pw))) return NextResponse.next();
   const url = req.nextUrl.clone();
   url.pathname = "/login";

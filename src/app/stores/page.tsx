@@ -47,7 +47,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
       {stores.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-1 text-sm">
           {stores.map((s) => (
-            <Link key={s.domain} href={`/stores?store=${s.domain}`} className={`rounded-lg px-3 py-1.5 ${current === s.domain ? "bg-ink text-white" : "text-muted hover:bg-white"}`}>{s.name} <span className="opacity-60">{s.products || ""}</span></Link>
+            <Link key={s.domain} href={`/stores?store=${s.domain}`} className={`rounded-full px-3.5 py-1.5 ${current === s.domain ? "tab-on" : "tab-off"}`}>{s.name} <span className="opacity-60">{s.products || ""}</span></Link>
           ))}
         </div>
       )}
@@ -58,7 +58,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <div>
               <a href={`https://${store.domain}`} target="_blank" rel="noreferrer" className="text-lg font-semibold hover:underline">{store.domain}</a>
-              <div className="text-xs text-muted">Last refreshed {fmtDate(store.last_synced_at)}{store.error && <span className="text-rose-600"> · {store.error}</span>}</div>
+              <div className="text-xs text-muted">Last refreshed {fmtDate(store.last_synced_at)}{store.error && <span className="text-rose-400"> · {store.error}</span>}</div>
             </div>
             <StoreActions domain={store.domain} />
           </div>
@@ -78,7 +78,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
                 <span className="font-semibold">Catalogue</span>
                 <div className="flex gap-1 text-xs">
                   {[["newest", "Newest"], ["sale", "Biggest discount"], ["price", "Highest price"], ["cheap", "Lowest price"], ["updated", "Recently updated"]].map(([k, l]) => (
-                    <Link key={k} href={`/stores?store=${store.domain}&sort=${k}`} className={`rounded-md px-2 py-1 ${(sp.sort || "newest") === k ? "bg-zinc-100 text-ink" : "text-muted"}`}>{l}</Link>
+                    <Link key={k} href={`/stores?store=${store.domain}&sort=${k}`} className={`rounded-md px-2 py-1 ${(sp.sort || "newest") === k ? "bg-white/10 text-fg" : "text-muted"}`}>{l}</Link>
                   ))}
                 </div>
               </div>
@@ -89,16 +89,16 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
                     {products.map((p) => {
                       const off = p.compare_at && p.compare_at > p.price_min ? Math.round((1 - p.price_min / p.compare_at) * 100) : 0;
                       return (
-                        <tr key={p.id} className="hover:bg-zinc-50/60">
+                        <tr key={p.id} className="hover:bg-white/5">
                           <td className="px-4 py-2">
                             <a href={`https://${store.domain}/products/${p.handle}`} target="_blank" rel="noreferrer" className="flex items-center gap-3">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
-                              {p.image ? <img src={`${p.image}${p.image.includes("?") ? "&" : "?"}width=96`} alt="" className="h-10 w-10 rounded-lg object-cover" loading="lazy" /> : <div className="h-10 w-10 rounded-lg bg-zinc-100" />}
+                              {p.image ? <img src={`${p.image}${p.image.includes("?") ? "&" : "?"}width=96`} alt="" className="h-10 w-10 rounded-lg object-cover" loading="lazy" /> : <div className="h-10 w-10 rounded-lg bg-white/10" />}
                               <span className="min-w-0">
                                 <span className="line-clamp-1 font-medium">{p.title}</span>
                                 <span className="text-xs text-muted">{p.product_type || " "}{!p.available && " · sold out"}</span>
                               </span>
-                              {new Date(p.created_at).getTime() > recent && <span className="chip bg-emerald-100 text-emerald-800 border-emerald-200">New</span>}
+                              {new Date(p.created_at).getTime() > recent && <span className="chip bg-emerald-400/15 text-emerald-300 border-emerald-400/30">New</span>}
                             </a>
                           </td>
                           <td className="px-2 tabular-nums">{money(p.price_min)}{p.price_max > p.price_min && <span className="text-muted">–{p.price_max.toFixed(0)}</span>}</td>
@@ -119,7 +119,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
                   {types.map((t) => (
                     <li key={t.t}>
                       <div className="flex justify-between"><span className="truncate">{t.t}</span><span className="text-muted tabular-nums">{t.n}</span></div>
-                      <div className="mt-1 h-1.5 rounded-full bg-zinc-100"><div className="h-1.5 rounded-full bg-brand" style={{ width: `${(t.n / products.length) * 100}%` }} /></div>
+                      <div className="mt-1 h-1.5 rounded-full bg-white/10"><div className="h-1.5 rounded-full bg-lime" style={{ width: `${(t.n / products.length) * 100}%` }} /></div>
                     </li>
                   ))}
                 </ul>
@@ -129,7 +129,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
                 {changes.length ? (
                   <ul className="space-y-2 text-sm">
                     {changes.map((c, i) => (
-                      <li key={i}><div className="line-clamp-1">{c.title}</div><div className="text-xs text-muted">{money(c.prev)} → <b className={c.prev && c.price < c.prev ? "text-hot" : "text-ink"}>{money(c.price)}</b> · {fmtDate(c.seen_at)}</div></li>
+                      <li key={i}><div className="line-clamp-1">{c.title}</div><div className="text-xs text-muted">{money(c.prev)} → <b className={c.prev && c.price < c.prev ? "text-hot" : "text-fg"}>{money(c.price)}</b> · {fmtDate(c.seen_at)}</div></li>
                     ))}
                   </ul>
                 ) : (

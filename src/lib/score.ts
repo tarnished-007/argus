@@ -32,9 +32,9 @@ export function adStatus(ad: Pick<Ad, "start_date" | "end_date" | "is_active" | 
 }
 
 export const STATUS_STYLE: Record<Status, string> = {
-  Winner: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  Scaling: "bg-amber-100 text-amber-800 border-amber-200",
-  Testing: "bg-sky-100 text-sky-800 border-sky-200",
-  Steady: "bg-zinc-100 text-zinc-700 border-zinc-200",
-  Ended: "bg-rose-50 text-rose-700 border-rose-200",
+  Winner: "bg-emerald-400/15 text-emerald-300 border-emerald-400/30",
+  Scaling: "bg-amber-400/15 text-amber-300 border-amber-400/30",
+  Testing: "bg-sky-400/15 text-sky-300 border-sky-400/30",
+  Steady: "bg-white/10 text-white/70 border-white/15",
+  Ended: "bg-rose-400/10 text-rose-300 border-rose-400/30",
 };

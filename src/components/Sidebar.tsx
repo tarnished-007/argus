@@ -2,11 +2,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Search, Building2, Bookmark, Store, Newspaper, Calculator, Sparkles, Settings, Menu, X, Radar } from "lucide-react";
+import { LayoutDashboard, Search, Building2, Bookmark, Store, Newspaper, Calculator, Sparkles, Settings, Menu, X } from "lucide-react";
 import clsx from "clsx";
-import { APP_NAME } from "@/lib/brand";
+import Logo from "./Logo";
 
 const NAV = [
+  { section: "Overview" },
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { section: "Research" },
   { href: "/ads", label: "Ads Finder", icon: Search },
@@ -17,7 +18,7 @@ const NAV = [
   { href: "/swipe", label: "Swipe File", icon: Bookmark },
   { href: "/tools/hooks", label: "Hook & Brief Lab", icon: Sparkles },
   { href: "/tools/roas", label: "ROAS Calculator", icon: Calculator },
-  { section: "" },
+  { section: "System" },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -26,47 +27,41 @@ export default function Sidebar() {
   const [open, setOpen] = useState(false);
   if (path === "/login") return null;
   const nav = (
-    <nav className="flex flex-col gap-0.5">
+    <nav className="flex flex-col gap-1">
       {NAV.map((n, i) =>
         "section" in n ? (
-          <div key={i} className="mt-5 mb-1 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/35">{n.section}</div>
+          <div key={i} className="mb-1 mt-5 px-3 text-[11px] font-medium text-muted first:mt-0">{n.section}</div>
         ) : (
           <Link
             key={n.href}
             href={n.href}
             onClick={() => setOpen(false)}
             className={clsx(
-              "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition",
-              (n.href === "/" ? path === "/" : path.startsWith(n.href)) ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white",
+              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition",
+              (n.href === "/" ? path === "/" : path.startsWith(n.href))
+                ? "bg-lime font-semibold text-lime-ink shadow-[0_4px_14px_-6px_rgba(214,255,65,0.55),inset_0_1px_0_rgba(255,255,255,0.35)]"
+                : "text-sub hover:bg-white/[0.06] hover:text-fg",
             )}
           >
-            <n.icon size={17} strokeWidth={1.8} />
+            <n.icon size={18} strokeWidth={2} />
             {n.label}
           </Link>
         ),
       )}
     </nav>
   );
-  const logo = (
-    <div className="flex items-center gap-2.5 px-3">
-      <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-brand to-hot">
-        <Radar size={18} className="text-white" />
-      </div>
-      <div>
-        <div className="text-[15px] font-semibold text-white">{APP_NAME}</div>
-        <div className="text-[11px] text-white/40">Creative intelligence</div>
-      </div>
-    </div>
-  );
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 bg-ink py-6 px-3 md:flex">{logo}{nav}</aside>
-      <div className="fixed inset-x-0 top-0 z-30 flex items-center justify-between bg-ink px-4 py-3 md:hidden">
-        {logo}
-        <button onClick={() => setOpen(!open)} className="text-white" aria-label="Menu">{open ? <X /> : <Menu />}</button>
+      <aside className="glass sticky top-3 my-3 ml-3 hidden h-[calc(100vh-24px)] w-60 shrink-0 flex-col gap-8 overflow-y-auto rounded-3xl p-5 md:flex">
+        <div className="px-1"><Logo sub={false} /></div>
+        {nav}
+        <div className="mt-auto flex items-center gap-2 px-2 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-lime shadow-[0_0_8px_#d6ff41]" /> Tracking daily</div>
+      </aside>
+      <div className="glass fixed inset-x-3 top-3 z-30 flex items-center justify-between rounded-2xl px-4 py-2.5 md:hidden">
+        <Logo sub={false} />
+        <button onClick={() => setOpen(!open)} className="text-fg" aria-label="Menu">{open ? <X /> : <Menu />}</button>
       </div>
-      {open && <div className="fixed inset-0 z-20 bg-ink px-3 pt-20 md:hidden">{nav}</div>}
-      
+      {open && <div className="fixed inset-0 z-20 overflow-y-auto bg-canvas/95 px-4 pb-8 pt-24 backdrop-blur-xl md:hidden">{nav}</div>}
     </>
   );
 }

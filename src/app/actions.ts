@@ -190,3 +190,30 @@ export async function extendMetaToken(): Promise<Result> {
     return fail(e);
   }
 }
+
+export async function saveBackground(input: { kind: "upload" | "url" | "default" | "none"; data?: string; url?: string; dim?: number }): Promise<Result> {
+  try {
+    if (input.kind === "upload") {
+      if (!input.data || !/^data:image\/(jpeg|png|webp);base64,/.test(input.data)) return { ok: false, error: "Pick a JPG, PNG or WebP image" };
+      if (input.data.length > 3_500_000) return { ok: false, error: "Image is too large" };
+      await setSetting("bg_data", input.data);
+    }
+    if (input.kind === "url") {
+      if (!input.url || !/^https:\/\//.test(input.url)) return { ok: false, error: "Use an https:// image link" };
+      await setSetting("bg_url", input.url);
+    }
+    await setSetting("bg_kind", input.kind);
+    await setSetting("bg_version", String(Date.now()));
+    if (typeof input.dim === "number") await setSetting("bg_dim", String(Math.max(10, Math.min(90, Math.round(input.dim)))));
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function saveDim(dim: number, blur?: number) {
+  await setSetting("bg_dim", String(Math.max(0, Math.min(90, Math.round(dim)))));
+  if (typeof blur === "number") await setSetting("bg_blur", String(Math.max(0, Math.min(20, Math.round(blur)))));
+  revalidatePath("/", "layout");
+}

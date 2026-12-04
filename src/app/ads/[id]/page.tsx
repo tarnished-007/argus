@@ -30,7 +30,7 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
   ];
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href="/ads" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={14} /> Ads Finder</Link>
+      <Link href="/ads" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-fg"><ArrowLeft size={14} /> Ads Finder</Link>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <div className="space-y-4">
           <div className="card overflow-hidden">
@@ -40,7 +40,7 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
               // eslint-disable-next-line @next/next/no-img-element
               <img src={ad.thumb_url} alt="" referrerPolicy="no-referrer" className="w-full" />
             ) : (
-              <div className="bg-gradient-to-br from-brand-soft to-white p-6 text-sm leading-relaxed whitespace-pre-line">{ad.body}</div>
+              <div className="bg-gradient-to-br from-white/[0.07] to-white/[0.02] p-6 text-sm leading-relaxed whitespace-pre-line">{ad.body}</div>
             )}
           </div>
           <div className="flex gap-2">
@@ -65,7 +65,7 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
               {facts.map(([k, v]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="mt-0.5 font-medium">{v}</dd></div>)}
             </dl>
             {ad.body && <p className="mt-5 whitespace-pre-line border-t border-line pt-4 text-sm leading-relaxed">{ad.body}</p>}
-            {ad.link_url && <a href={ad.link_url} target="_blank" rel="noreferrer" className="mt-3 block truncate text-xs text-brand hover:underline">{ad.link_url}</a>}
+            {ad.link_url && <a href={ad.link_url} target="_blank" rel="noreferrer" className="mt-3 block truncate text-xs text-lime hover:underline">{ad.link_url}</a>}
           </div>
           <Breakdown adId={ad.id} initial={ad.analysis ? (JSON.parse(ad.analysis) as B) : null} enabled={claudeEnabled()} />
         </div>

@@ -21,9 +21,9 @@ export default async function SwipePage({ searchParams }: { searchParams: Promis
         <Link href="/tools/hooks" className="btn-brand"><Sparkles size={15} /> Turn into hooks & briefs</Link>
       </PageHeader>
       <div className="mb-4 flex flex-wrap gap-1 text-sm">
-        <Link href="/swipe" className={`rounded-lg px-3 py-1.5 ${!board ? "bg-ink text-white" : "text-muted hover:bg-white"}`}>All</Link>
+        <Link href="/swipe" className={`rounded-full px-3.5 py-1.5 ${!board ? "tab-on" : "tab-off"}`}>All</Link>
         {boards.map((b) => (
-          <Link key={b.board} href={`/swipe?board=${encodeURIComponent(b.board)}`} className={`rounded-lg px-3 py-1.5 ${board === b.board ? "bg-ink text-white" : "text-muted hover:bg-white"}`}>{b.board} <span className="opacity-60">{b.n}</span></Link>
+          <Link key={b.board} href={`/swipe?board=${encodeURIComponent(b.board)}`} className={`rounded-full px-3.5 py-1.5 ${board === b.board ? "tab-on" : "tab-off"}`}>{b.board} <span className="opacity-60">{b.n}</span></Link>
         ))}
       </div>
       {ads.length ? (
@@ -32,7 +32,7 @@ export default async function SwipePage({ searchParams }: { searchParams: Promis
             <div key={a.id} className="flex flex-col">
               <AdCard ad={a} />
               <div className="card -mt-3 rounded-t-none border-t-0 pt-2">
-                {a.analysis && <div className="px-3 pt-2 text-[11px] font-medium text-brand">✦ Breakdown ready · {JSON.parse(a.analysis).hook_type}</div>}
+                {a.analysis && <div className="px-3 pt-2 text-[11px] font-medium text-lime">✦ Breakdown ready · {JSON.parse(a.analysis).hook_type}</div>}
                 <SavedNotes adId={a.id} board={a.board || "Inspiration"} notes={a.notes || ""} boards={boards.map((b) => b.board)} />
               </div>
             </div>

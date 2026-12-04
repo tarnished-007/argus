@@ -27,7 +27,7 @@ export function AddBrand() {
       <div><label className="label">Category</label><input name="category" className="input" placeholder="Freezer trays" /></div>
       <label className="flex items-center gap-2 text-sm md:col-span-4"><input type="checkbox" name="is_own" /> This is our own brand</label>
       <button className="btn-primary md:col-span-2" disabled={pending}>{pending ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />} Add competitor</button>
-      {err && <p className="text-xs text-rose-600 md:col-span-6">{err}</p>}
+      {err && <p className="text-xs text-rose-400 md:col-span-6">{err}</p>}
     </form>
   );
 }
@@ -77,7 +77,7 @@ export function DeleteBrand({ id }: { id: string }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   return confirm ? (
-    <button className="btn border border-rose-200 bg-rose-50 text-rose-700" onClick={async () => { await deleteBrand(id); router.refresh(); }}>Remove?</button>
+    <button className="btn border border-rose-400/30 bg-rose-400/10 text-rose-300" onClick={async () => { await deleteBrand(id); router.refresh(); }}>Remove?</button>
   ) : (
     <button className="btn-ghost text-muted" onClick={() => setConfirm(true)} title="Remove"><Trash2 size={15} /></button>
   );

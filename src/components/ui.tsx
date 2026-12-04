@@ -3,11 +3,11 @@ import Link from "next/link";
 import { adStatus, daysRunning, STATUS_STYLE } from "@/lib/score";
 import type { Ad } from "@/lib/types";
 
-export function PageHeader({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
+export function PageHeader({ title, accent, sub, children }: { title: string; accent?: string; sub?: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="h1">{title}</h1>
+        <h1 className="h1">{title}{accent && <> <span className="text-lime">{accent}</span></>}</h1>
         {sub && <p className="sub mt-1 max-w-2xl">{sub}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
@@ -17,10 +17,10 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
 
 export function Stat({ label, value, hint, accent }: { label: string; value: React.ReactNode; hint?: string; accent?: boolean }) {
   return (
-    <div className={clsx("card p-4", accent && "border-transparent bg-ink text-white")}>
-      <div className={clsx("text-xs font-medium", accent ? "text-white/60" : "text-muted")}>{label}</div>
+    <div className={clsx("card p-4", accent && "accent-lime")}>
+      <div className={clsx("text-xs font-medium", accent ? "text-lime-ink/70" : "text-muted")}>{label}</div>
       <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{value}</div>
-      {hint && <div className={clsx("mt-1 text-xs", accent ? "text-white/50" : "text-muted")}>{hint}</div>}
+      {hint && <div className={clsx("mt-1 text-xs", accent ? "text-lime-ink/60" : "text-muted")}>{hint}</div>}
     </div>
   );
 }
@@ -33,11 +33,11 @@ export function StatusBadge({ ad }: { ad: Pick<Ad, "start_date" | "end_date" | "
 export function ScoreRing({ score, size = 40 }: { score: number; size?: number }) {
   const r = size / 2 - 3.5;
   const c = 2 * Math.PI * r;
-  const color = score >= 70 ? "#10b981" : score >= 45 ? "#ff6a3d" : "#a1a1aa";
+  const color = score >= 70 ? "#d6ff41" : score >= 45 ? "#ff9a3d" : "#6b6b66";
   return (
     <div className="relative grid place-items-center" style={{ width: size, height: size }} title="Winning score: days running, versions, still active, reach">
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#ececf1" strokeWidth={3.5} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.12)" strokeWidth={3.5} fill="none" />
         <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={3.5} fill="none" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} strokeLinecap="round" />
       </svg>
       <span className="absolute text-[11px] font-semibold tabular-nums">{score}</span>
@@ -70,9 +70,9 @@ export function fmtNum(n: number | null | undefined) {
 export function AdMeta({ ad }: { ad: Ad }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-      <span><b className="font-semibold text-ink tabular-nums">{daysRunning(ad)}</b> days</span>
-      <span><b className="font-semibold text-ink tabular-nums">{ad.versions}</b> versions</span>
-      {ad.eu_reach ? <span><b className="font-semibold text-ink">{fmtNum(ad.eu_reach)}</b> EU reach</span> : null}
+      <span><b className="font-semibold text-fg tabular-nums">{daysRunning(ad)}</b> days</span>
+      <span><b className="font-semibold text-fg tabular-nums">{ad.versions}</b> versions</span>
+      {ad.eu_reach ? <span><b className="font-semibold text-fg">{fmtNum(ad.eu_reach)}</b> EU reach</span> : null}
     </div>
   );
 }

@@ -51,9 +51,9 @@ export default function HookLab({ refs, enabled }: { refs: Ref[]; enabled: boole
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
       <div className="card space-y-4 p-5">
-        <div className="flex rounded-xl bg-zinc-100 p-1 text-sm">
+        <div className="flex rounded-full bg-black/25 border border-line p-1 text-sm">
           {(["hooks", "brief"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={clsx("flex-1 rounded-lg py-1.5 font-medium", tab === t ? "bg-white shadow-sm" : "text-muted")}>{t === "hooks" ? "Hooks" : "Full brief"}</button>
+            <button key={t} onClick={() => setTab(t)} className={clsx("flex-1 rounded-full py-1.5 font-medium", tab === t ? "tab-on" : "tab-off")}>{t === "hooks" ? "Hooks" : "Full brief"}</button>
           ))}
         </div>
         <div><label className="label">Angle</label><input list="angles" className="input" value={angle} onChange={(e) => setAngle(e.target.value)} /><datalist id="angles">{ANGLES.map((a) => <option key={a} value={a} />)}</datalist></div>
@@ -72,10 +72,10 @@ export default function HookLab({ refs, enabled }: { refs: Ref[]; enabled: boole
           <div className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-line p-1">
             {refs.length === 0 && <p className="p-2 text-xs text-muted">Save ads to your swipe file to use them here.</p>}
             {refs.map((r) => (
-              <label key={r.id} className={clsx("flex cursor-pointer items-center gap-2 rounded-lg p-1.5 text-xs", picked.includes(r.id) && "bg-brand-soft")}>
+              <label key={r.id} className={clsx("flex cursor-pointer items-center gap-2 rounded-lg p-1.5 text-xs", picked.includes(r.id) && "bg-lime/10")}>
                 <input type="checkbox" checked={picked.includes(r.id)} onChange={() => setPicked((p) => (p.includes(r.id) ? p.filter((x) => x !== r.id) : [...p, r.id]))} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {r.thumb_url ? <img src={r.thumb_url} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded object-cover" /> : <div className="h-8 w-8 rounded bg-zinc-100" />}
+                {r.thumb_url ? <img src={r.thumb_url} alt="" referrerPolicy="no-referrer" className="h-8 w-8 rounded object-cover" /> : <div className="h-8 w-8 rounded bg-white/10" />}
                 <span className="min-w-0"><b className="block truncate">{r.page_name}</b><span className="line-clamp-1 text-muted">{r.body || r.title}</span></span>
               </label>
             ))}
@@ -83,7 +83,7 @@ export default function HookLab({ refs, enabled }: { refs: Ref[]; enabled: boole
         </div>
         <button onClick={go} disabled={busy || !enabled} className="btn-brand w-full">{busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {busy ? "Writing…" : tab === "hooks" ? "Generate hooks" : "Write the brief"}</button>
         {!enabled && <p className="text-xs text-muted">Add the Claude key in Settings to turn this on.</p>}
-        {err && <p className="text-xs text-rose-600">{err}</p>}
+        {err && <p className="text-xs text-rose-400">{err}</p>}
       </div>
 
       <div>
@@ -94,9 +94,9 @@ export default function HookLab({ refs, enabled }: { refs: Ref[]; enabled: boole
               <div key={i} className="card group p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="text-base font-semibold leading-snug">“{h.hook}”</div>
-                  <button onClick={() => copy(h.hook, String(i))} className="text-muted hover:text-ink"><Copy size={14} /></button>
+                  <button onClick={() => copy(h.hook, String(i))} className="text-muted hover:text-fg"><Copy size={14} /></button>
                 </div>
-                <div className="mt-2 flex flex-wrap gap-2 text-xs"><span className="chip bg-brand-soft text-brand border-brand/20">{h.type}</span></div>
+                <div className="mt-2 flex flex-wrap gap-2 text-xs"><span className="chip bg-lime/10 text-lime border-lime/25">{h.type}</span></div>
                 <div className="mt-2 text-sm"><span className="text-muted">First frame:</span> {h.first_frame}</div>
                 <div className="mt-1 text-xs text-muted">{h.why}</div>
               </div>
@@ -125,13 +125,13 @@ export default function HookLab({ refs, enabled }: { refs: Ref[]; enabled: boole
               </div>
               <div><div className="label">CTA</div><p>{brief.cta}</p></div>
               <div><div className="label">Footage needed</div><ul className="list-disc pl-5">{brief.footage_needed.map((f, i) => <li key={i}>{f}</li>)}</ul></div>
-              <div className="rounded-xl bg-brand-soft p-3 text-xs"><b>Creative diversity:</b> {brief.diversity_note}</div>
+              <div className="rounded-xl bg-lime/10 p-3 text-xs"><b>Creative diversity:</b> {brief.diversity_note}</div>
             </div>
           </div>
         )}
         {!(tab === "hooks" ? hooks : brief) && (
           <div className="card grid h-full min-h-72 place-items-center p-10 text-center text-sm text-muted">
-            <div><Sparkles className="mx-auto mb-3 text-brand" />Pick an angle and a few saved ads, then generate.</div>
+            <div><Sparkles className="mx-auto mb-3 text-lime" />Pick an angle and a few saved ads, then generate.</div>
           </div>
         )}
       </div>

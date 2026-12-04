@@ -11,7 +11,7 @@ export default function SaveButton({ adId, saved, compact }: { adId: string; sav
     <button
       disabled={pending}
       onClick={() => start(async () => { setOn(!on); await toggleSave(adId); })}
-      className={clsx(compact ? "grid h-8 w-8 shrink-0 place-items-center rounded-lg border" : "btn", on ? "border-brand bg-brand-soft text-brand" : "border-line bg-white text-muted hover:text-ink", !compact && "border")}
+      className={clsx(compact ? "grid h-8 w-8 shrink-0 place-items-center rounded-lg border" : "btn", on ? "border-lime/50 bg-lime/15 text-lime" : "border-line bg-white/5 text-muted hover:text-fg", !compact && "border")}
       title={on ? "Saved to swipe file" : "Save to swipe file"}
     >
       {on ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}

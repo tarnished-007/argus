@@ -43,7 +43,8 @@ export default async function Dashboard() {
 
   return (
     <div className="mx-auto max-w-7xl">
-      <PageHeader title="Dashboard" sub="What your competitors are running right now, and which ads are worth learning from." />
+      <div className="mb-3 inline-flex rounded-full inner px-3 py-1 text-xs text-sub">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}</div>
+      <PageHeader title="What's winning" accent="right now." sub="What your competitors are running, and which ads are worth learning from." />
 
       {setupLeft > 0 && (
         <div className="card mb-6 p-5">
@@ -51,8 +52,8 @@ export default async function Dashboard() {
           <ul className="grid gap-2 md:grid-cols-2">
             {setup.map((s) => (
               <li key={s.label}>
-                <Link href={s.href} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm hover:bg-zinc-50">
-                  {s.done ? <Check size={16} className="text-emerald-600" /> : <Circle size={16} className="text-zinc-300" />}
+                <Link href={s.href} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm hover:bg-white/5">
+                  {s.done ? <Check size={16} className="text-emerald-400" /> : <Circle size={16} className="text-white/25" />}
                   <span className={s.done ? "text-muted line-through" : ""}>{s.label}</span>
                 </Link>
               </li>
@@ -72,7 +73,7 @@ export default async function Dashboard() {
       <section className="mt-8">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Top ads to learn from</h2>
-          <Link href="/ads?sort=score" className="flex items-center gap-1 text-sm text-muted hover:text-ink">See all <ArrowRight size={14} /></Link>
+          <Link href="/ads?sort=score" className="flex items-center gap-1 text-sm text-muted hover:text-fg">See all <ArrowRight size={14} /></Link>
         </div>
         {winners.length ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{winners.map((a) => <AdCard key={a.id} ad={a} />)}</div>
