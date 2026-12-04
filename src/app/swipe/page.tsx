@@ -6,6 +6,10 @@ import AdCard from "@/components/AdCard";
 import SavedNotes from "@/components/SavedNotes";
 import { Empty, PageHeader } from "@/components/ui";
 
+function hookType(raw: string) {
+  try { return JSON.parse(raw).hook_type as string; } catch { return raw.match(/Hook type:\s*(.+)/i)?.[1]?.slice(0, 40) || "saved"; }
+}
+
 export const dynamic = "force-dynamic";
 
 export default async function SwipePage({ searchParams }: { searchParams: Promise<{ board?: string }> }) {
@@ -32,7 +36,7 @@ export default async function SwipePage({ searchParams }: { searchParams: Promis
             <div key={a.id} className="flex flex-col">
               <AdCard ad={a} />
               <div className="card -mt-3 rounded-t-none border-t-0 pt-2">
-                {a.analysis && <div className="px-3 pt-2 text-[11px] font-medium text-lime">✦ Breakdown ready · {JSON.parse(a.analysis).hook_type}</div>}
+                {a.analysis && <div className="px-3 pt-2 text-[11px] font-medium text-lime">✦ Breakdown ready · {hookType(a.analysis)}</div>}
                 <SavedNotes adId={a.id} board={a.board || "Inspiration"} notes={a.notes || ""} boards={boards.map((b) => b.board)} />
               </div>
             </div>

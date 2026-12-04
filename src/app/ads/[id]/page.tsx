@@ -2,9 +2,11 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { one } from "@/lib/db";
-import { claudeEnabled } from "@/lib/claude";
+import { brandProfile } from "@/lib/claude";
+import { breakdownPrompt } from "@/lib/prompts";
+import { isAdmin } from "@/lib/role";
 import { daysRunning } from "@/lib/score";
-import type { Ad, Breakdown as B } from "@/lib/types";
+import type { Ad } from "@/lib/types";
 import Breakdown from "@/components/Breakdown";
 import SaveButton from "@/components/SaveButton";
 import { fmtDate, fmtNum, ScoreRing, StatusBadge } from "@/components/ui";
@@ -17,6 +19,7 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
     `SELECT ads.*, saved.saved_at, saved.analysis FROM ads LEFT JOIN saved ON saved.ad_id = ads.id WHERE ads.id = ?`, [id],
   );
   if (!ad) notFound();
+  const [profile, admin] = await Promise.all([brandProfile(), isAdmin()]);
   const isVideo = ad.format === "video" && ad.media_url && ad.media_url !== ad.thumb_url;
   const facts: [string, React.ReactNode][] = [
     ["Started", fmtDate(ad.start_date)],
@@ -44,7 +47,7 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
             )}
           </div>
           <div className="flex gap-2">
-            <SaveButton adId={ad.id} saved={!!ad.saved_at} />
+            {admin && <SaveButton adId={ad.id} saved={!!ad.saved_at} />}
             <a className="btn-ghost" href={`https://www.facebook.com/ads/library/?id=${ad.id}`} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Ad Library</a>
             {isVideo && <a className="btn-ghost" href={ad.media_url!} target="_blank" rel="noreferrer" download>Download</a>}
           </div>
@@ -67,7 +70,12 @@ export default async function AdPage({ params }: { params: Promise<{ id: string 
             {ad.body && <p className="mt-5 whitespace-pre-line border-t border-line pt-4 text-sm leading-relaxed">{ad.body}</p>}
             {ad.link_url && <a href={ad.link_url} target="_blank" rel="noreferrer" className="mt-3 block truncate text-xs text-lime hover:underline">{ad.link_url}</a>}
           </div>
-          <Breakdown adId={ad.id} initial={ad.analysis ? (JSON.parse(ad.analysis) as B) : null} enabled={claudeEnabled()} />
+          <Breakdown
+            adId={ad.id}
+            initial={ad.analysis}
+            canEdit={admin}
+            prompt={breakdownPrompt({ ...ad, days: daysRunning(ad), library_url: `https://www.facebook.com/ads/library/?id=${ad.id}` }, profile)}
+          />
         </div>
       </div>
     </div>

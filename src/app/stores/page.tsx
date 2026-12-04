@@ -2,6 +2,7 @@ import Link from "next/link";
 import { all, one } from "@/lib/db";
 import { AddStore, StoreActions } from "@/components/StoreForms";
 import { Empty, PageHeader, Stat, fmtDate } from "@/components/ui";
+import { isAdmin } from "@/lib/role";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ const money = (n: number | null | undefined) => (n === null || n === undefined ?
 
 export default async function StoresPage({ searchParams }: { searchParams: Promise<{ store?: string; sort?: string }> }) {
   const sp = await searchParams;
+  const admin = await isAdmin();
   const stores = await all<Store>(`SELECT s.*, (SELECT COUNT(*) FROM store_products p WHERE p.domain = s.domain) products FROM stores s ORDER BY s.name`);
   const current = sp.store || stores.find((s) => s.products > 0)?.domain;
   const order = { newest: "created_at DESC", price: "price_min DESC", cheap: "price_min ASC", sale: "(COALESCE(compare_at,0) - price_min) DESC", updated: "updated_at DESC" }[sp.sort || "newest"] || "created_at DESC";
@@ -43,7 +45,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader title="Store Spy" sub="See a competitor's full catalogue, prices, discounts and new launches. Refresh it regularly and every price change gets logged." />
-      <AddStore />
+      {admin && <AddStore />}
       {stores.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-1 text-sm">
           {stores.map((s) => (
@@ -60,7 +62,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
               <a href={`https://${store.domain}`} target="_blank" rel="noreferrer" className="text-lg font-semibold hover:underline">{store.domain}</a>
               <div className="text-xs text-muted">Last refreshed {fmtDate(store.last_synced_at)}{store.error && <span className="text-rose-400"> · {store.error}</span>}</div>
             </div>
-            <StoreActions domain={store.domain} />
+            {admin && <StoreActions domain={store.domain} />}
           </div>
           {stats && products.length > 0 && (
             <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">

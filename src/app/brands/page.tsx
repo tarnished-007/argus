@@ -3,12 +3,14 @@ import { all } from "@/lib/db";
 import type { Brand } from "@/lib/types";
 import { AddBrand, DeleteBrand, EditBrand, RefreshBrand } from "@/components/BrandForms";
 import { Empty, PageHeader, fmtDate } from "@/components/ui";
+import { isAdmin } from "@/lib/role";
 
 export const dynamic = "force-dynamic";
 
 type Row = Brand & { active: number; total: number; winners: number; fresh: number; longest: string | null; videos: number };
 
 export default async function BrandsPage() {
+  const admin = await isAdmin();
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
   const brands = await all<Row>(
     `SELECT b.*,
@@ -26,7 +28,7 @@ export default async function BrandsPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader title="Competitors" sub="Your watchlist. Refresh a brand to pull every live ad. The app remembers when each ad first appeared, so you see what is new and what got switched off." />
-      <AddBrand />
+      {admin && <AddBrand />}
       <details className="mt-3 text-sm text-muted">
         <summary className="cursor-pointer select-none">How do I find a brand&apos;s Facebook Page ID?</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5">
@@ -60,9 +62,11 @@ export default async function BrandsPage() {
               <div><div className="text-lg font-semibold text-fg tabular-nums">{b.longest ? Math.round((Date.now() - new Date(b.longest).getTime()) / 86400000) : 0}d</div>oldest live</div>
             </div>
             <div className="flex items-start gap-2">
-              <EditBrand brand={b} />
-              <RefreshBrand id={b.id} pending={!!b.pending_run} />
-              <DeleteBrand id={b.id} />
+              {admin && <>
+                <EditBrand brand={b} />
+                <RefreshBrand id={b.id} pending={!!b.pending_run} />
+                <DeleteBrand id={b.id} />
+              </>}
             </div>
           </div>
         ))}

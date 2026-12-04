@@ -1,61 +1,91 @@
 "use client";
 import { useState } from "react";
-import { Loader2, Sparkles } from "lucide-react";
-import { analyze } from "@/app/actions";
+import { useRouter } from "next/navigation";
+import { Check, ClipboardCopy, ExternalLink, Loader2, Sparkles } from "lucide-react";
+import { saveAnalysis } from "@/app/actions";
 import type { Breakdown as B } from "@/lib/types";
 
-export default function Breakdown({ adId, initial, enabled }: { adId: string; initial: B | null; enabled: boolean }) {
-  const [data, setData] = useState<B | null>(initial);
+// Older breakdowns were stored as JSON; new ones are whatever Claude replied, pasted back as text.
+function asText(raw: string | null): string {
+  if (!raw) return "";
+  try {
+    const d = JSON.parse(raw) as B;
+    return [
+      `Hook: ${d.hook}`, `Hook type: ${d.hook_type}`, `First frame: ${d.first_frame}`, `Angle: ${d.angle}`, `Format: ${d.format}`,
+      `Creator type: ${d.creator_type}`, `Audience: ${d.audience}`, `Awareness level: ${d.awareness_level}`, `Emotional driver: ${d.emotional_driver}`,
+      `Offer: ${d.offer}`, `CTA: ${d.cta}`, `Structure:\n${d.structure.map((s, i) => `${i + 1}. ${s}`).join("\n")}`, `Why it works: ${d.why_it_works}`,
+      `Watch-outs: ${d.watch_outs}`, `How we could use it: ${d.adaptation_for_our_brand}`, `Hook ideas for us:\n${d.hook_ideas_for_our_brand.map((h) => `- ${h}`).join("\n")}`,
+    ].join("\n");
+  } catch {
+    return raw;
+  }
+}
+
+export function CopyPrompt({ prompt, label = "Copy prompt for Claude", className = "btn-brand" }: { prompt: string; label?: string; className?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={async () => {
+        try { await navigator.clipboard.writeText(prompt); } catch { /* clipboard blocked */ }
+        setDone(true);
+        setTimeout(() => setDone(false), 1800);
+      }}
+    >
+      {done ? <Check size={16} /> : <ClipboardCopy size={16} />} {done ? "Copied, paste it in Claude" : label}
+    </button>
+  );
+}
+
+export const OpenClaude = () => (
+  <a href="https://claude.ai/new" target="_blank" rel="noreferrer" className="btn-ghost"><ExternalLink size={15} /> Open Claude</a>
+);
+
+export default function Breakdown({ adId, initial, prompt, canEdit }: { adId: string; initial: string | null; prompt: string; canEdit: boolean }) {
+  const router = useRouter();
+  const saved = asText(initial);
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(saved);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
-  async function run() {
-    setBusy(true);
-    setErr("");
-    const r = await analyze(adId);
-    if (r.ok) setData(r.data as B);
-    else setErr(r.error);
+  async function save() {
+    setBusy(true); setErr("");
+    const r = await saveAnalysis(adId, text);
     setBusy(false);
+    if (!r.ok) return setErr(r.error);
+    setEditing(false);
+    router.refresh();
   }
 
-  if (!data)
-    return (
-      <div className="card p-5">
-        <div className="text-sm font-semibold">AI creative breakdown</div>
-        <p className="sub mt-1">Claude reads the ad and explains the hook, angle, format, audience and structure, then adapts it for your brand.</p>
-        <button onClick={run} disabled={busy || !enabled} className="btn-brand mt-4">
-          {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />} {busy ? "Analysing…" : "Break down this ad"}
-        </button>
-        {!enabled && <p className="mt-2 text-xs text-muted">Add the Claude key in Settings to turn this on.</p>}
-        {err && <p className="mt-2 text-xs text-rose-400">{err}</p>}
-      </div>
-    );
-
-  const rows: [string, string][] = [
-    ["Hook", data.hook], ["Hook type", data.hook_type], ["First frame", data.first_frame], ["Angle", data.angle], ["Format", data.format],
-    ["Creator", data.creator_type], ["Audience", data.audience], ["Awareness", data.awareness_level], ["Emotion", data.emotional_driver], ["Offer", data.offer], ["CTA", data.cta],
-  ];
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b border-line bg-lime/10 px-5 py-3">
-        <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles size={15} className="text-lime" /> AI creative breakdown</div>
-        <button onClick={run} disabled={busy} className="text-xs text-muted hover:text-fg">{busy ? "Re-analysing…" : "Re-run"}</button>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
+        <div className="flex items-center gap-2 text-sm font-semibold"><Sparkles size={15} className="text-lime" /> Creative breakdown</div>
+        {saved && canEdit && !editing && <button onClick={() => { setText(saved); setEditing(true); }} className="text-xs text-muted hover:text-fg">Edit</button>}
       </div>
-      <dl className="divide-y divide-line">
-        {rows.map(([k, v]) => (
-          <div key={k} className="grid grid-cols-[110px_1fr] gap-3 px-5 py-2.5 text-sm"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
-        ))}
-      </dl>
-      <div className="space-y-4 border-t border-line p-5 text-sm">
-        <div><div className="label">Structure</div><ol className="list-decimal space-y-1 pl-5">{data.structure.map((s, i) => <li key={i}>{s}</li>)}</ol></div>
-        <div><div className="label">Why it works</div><p>{data.why_it_works}</p></div>
-        <div><div className="label">Watch-outs</div><p>{data.watch_outs}</p></div>
-        <div className="rounded-xl border border-lime/25 bg-lime/10 p-4 text-fg">
-          <div className="mb-1 text-xs font-medium text-white/60">How we could use it</div>
-          <p>{data.adaptation_for_our_brand}</p>
-          <div className="mt-3 text-xs font-medium text-white/60">Hook ideas for us</div>
-          <ul className="mt-1 space-y-1">{data.hook_ideas_for_our_brand.map((h, i) => <li key={i}>“{h}”</li>)}</ul>
+      <div className="space-y-4 p-5">
+        {saved && !editing ? (
+          <div className="whitespace-pre-line text-sm leading-relaxed">{saved}</div>
+        ) : (
+          <p className="sub">Copy the prompt and paste it into your Claude app (add a screenshot of the ad for a better read).{canEdit && <> Then paste Claude&apos;s answer here to keep it with the ad and in your swipe file.</>}</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <CopyPrompt prompt={prompt} className={saved && !editing ? "btn-ghost" : "btn-brand"} />
+          <OpenClaude />
+          {canEdit && !saved && !editing && <button className="btn-ghost" onClick={() => setEditing(true)}>Paste Claude&apos;s answer</button>}
         </div>
+        {editing && canEdit && (
+          <div className="space-y-2">
+            <textarea className="input min-h-56 font-mono text-xs" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste Claude's breakdown here" autoFocus />
+            <div className="flex justify-end gap-2">
+              <button className="btn-ghost" onClick={() => { setEditing(false); setText(saved); }}>Cancel</button>
+              <button className="btn-primary" disabled={busy} onClick={save}>{busy && <Loader2 size={16} className="animate-spin" />} Save breakdown</button>
+            </div>
+          </div>
+        )}
+        {err && <p className="text-xs text-rose-400">{err}</p>}
       </div>
     </div>
   );

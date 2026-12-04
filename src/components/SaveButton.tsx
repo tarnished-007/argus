@@ -3,10 +3,13 @@ import { Bookmark, BookmarkCheck } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toggleSave } from "@/app/actions";
 import clsx from "clsx";
+import { useIsAdmin } from "./RoleProvider";
 
 export default function SaveButton({ adId, saved, compact }: { adId: string; saved: boolean; compact?: boolean }) {
   const [on, setOn] = useState(saved);
   const [pending, start] = useTransition();
+  const admin = useIsAdmin();
+  if (!admin) return null;
   return (
     <button
       disabled={pending}

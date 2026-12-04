@@ -1,12 +1,12 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { all, nowIso, one, run, setSetting, uid } from "@/lib/db";
+import { nowIso, one, run, setSetting, uid } from "@/lib/db";
 import { checkBrandRun, syncBrand, upsertAds } from "@/lib/ingest";
 import { exchangeLongToken, metaSearch, EU_COUNTRIES, metaToken } from "@/lib/meta";
 import { adLibraryUrl, apifyEnabled, apifyItems, apifyRun, apifyStart } from "@/lib/apify";
 import { cleanDomain, syncStore } from "@/lib/shopify";
-import { adAsReference, analyzeAd, generateBrief, generateHooks } from "@/lib/claude";
-import type { Ad, Brand } from "@/lib/types";
+import { requireAdmin } from "@/lib/role";
+import type { Brand } from "@/lib/types";
 
 type Result<T = unknown> = { ok: true; data?: T; message?: string } | { ok: false; error: string };
 // Accepts plain IDs or pasted Ad Library / Facebook URLs ("...view_all_page_id=123...") and keeps only the numbers.
@@ -15,6 +15,7 @@ const cleanPageIds = (raw: string) =>
 const fail = (e: unknown): { ok: false; error: string } => ({ ok: false, error: e instanceof Error ? e.message : String(e) });
 
 export async function toggleSave(adId: string) {
+  await requireAdmin();
   const existing = await one(`SELECT ad_id FROM saved WHERE ad_id = ?`, [adId]);
   if (existing) await run(`DELETE FROM saved WHERE ad_id = ?`, [adId]);
   else await run(`INSERT INTO saved(ad_id, saved_at) VALUES(?, ?)`, [adId, nowIso()]);
@@ -22,12 +23,14 @@ export async function toggleSave(adId: string) {
 }
 
 export async function updateSaved(adId: string, board: string, notes: string) {
+  await requireAdmin();
   await run(`INSERT INTO saved(ad_id, saved_at, board, notes) VALUES(?,?,?,?) ON CONFLICT(ad_id) DO UPDATE SET board = excluded.board, notes = excluded.notes`, [adId, nowIso(), board, notes]);
   revalidatePath("/swipe");
 }
 
 export async function addBrand(form: FormData): Promise<Result> {
   try {
+    await requireAdmin();
     const name = String(form.get("name") || "").trim();
     if (!name) return { ok: false, error: "Name is required" };
     const pageIds = cleanPageIds(String(form.get("page_ids") || ""));
@@ -46,6 +49,7 @@ export async function addBrand(form: FormData): Promise<Result> {
 
 export async function updateBrand(id: string, form: FormData): Promise<Result> {
   try {
+    await requireAdmin();
     const name = String(form.get("name") || "").trim();
     if (!name) return { ok: false, error: "Name is required" };
     const domain = cleanDomain(String(form.get("domain") || ""));
@@ -62,6 +66,7 @@ export async function updateBrand(id: string, form: FormData): Promise<Result> {
 }
 
 export async function deleteBrand(id: string) {
+  await requireAdmin();
   await run(`DELETE FROM brands WHERE id = ?`, [id]);
   await run(`UPDATE ads SET brand_id = NULL WHERE brand_id = ?`, [id]);
   revalidatePath("/brands");
@@ -69,6 +74,7 @@ export async function deleteBrand(id: string) {
 
 export async function refreshBrand(id: string): Promise<Result> {
   try {
+    await requireAdmin();
     const brand = await one<Brand>(`SELECT * FROM brands WHERE id = ?`, [id]);
     if (!brand) return { ok: false, error: "Brand not found" };
     const r = await syncBrand(brand);
@@ -126,6 +132,7 @@ export async function pollSearch(runId: string): Promise<Result<{ ids?: string[]
 
 export async function addStore(domain: string, name?: string): Promise<Result> {
   try {
+    await requireAdmin();
     const r = await syncStore(domain, name);
     revalidatePath("/stores");
     return { ok: true, message: `${r.count} products loaded`, data: r.domain };
@@ -135,61 +142,37 @@ export async function addStore(domain: string, name?: string): Promise<Result> {
 }
 
 export async function removeStore(domain: string) {
+  await requireAdmin();
   await run(`DELETE FROM stores WHERE domain = ?`, [domain]);
   await run(`DELETE FROM store_products WHERE domain = ?`, [domain]);
   revalidatePath("/stores");
 }
 
-export async function analyze(adId: string): Promise<Result> {
+export async function saveAnalysis(adId: string, text: string): Promise<Result> {
   try {
-    const ad = await one<Ad>(`SELECT * FROM ads WHERE id = ?`, [adId]);
-    if (!ad) return { ok: false, error: "Ad not found" };
-    const out = await analyzeAd(ad);
+    await requireAdmin();
+    const clean = text.trim().slice(0, 20000);
     await run(
       `INSERT INTO saved(ad_id, saved_at, analysis, analyzed_at) VALUES(?,?,?,?) ON CONFLICT(ad_id) DO UPDATE SET analysis = excluded.analysis, analyzed_at = excluded.analyzed_at`,
-      [adId, nowIso(), JSON.stringify(out), nowIso()],
+      [adId, nowIso(), clean || null, clean ? nowIso() : null],
     );
     revalidatePath(`/ads/${adId}`);
     revalidatePath("/swipe");
-    return { ok: true, data: out };
-  } catch (e) {
-    return fail(e);
-  }
-}
-
-async function refs(ids: string[]) {
-  if (!ids.length) return [];
-  const ads = await all<Ad>(`SELECT * FROM ads WHERE id IN (${ids.map(() => "?").join(",")})`, ids);
-  return ads.map(adAsReference);
-}
-
-export async function makeHooks(input: { angle: string; audience: string; format: string; count: number; refIds: string[] }): Promise<Result> {
-  try {
-    const out = await generateHooks({ ...input, references: await refs(input.refIds) });
-    await run(`INSERT INTO generations(id, kind, input, output, created_at) VALUES(?,?,?,?,?)`, [uid(), "hooks", JSON.stringify(input), JSON.stringify(out), nowIso()]);
-    return { ok: true, data: out };
-  } catch (e) {
-    return fail(e);
-  }
-}
-
-export async function makeBrief(input: { angle: string; audience: string; format: string; length: number; notes: string; refIds: string[] }): Promise<Result> {
-  try {
-    const out = await generateBrief({ ...input, references: await refs(input.refIds) });
-    await run(`INSERT INTO generations(id, kind, input, output, created_at) VALUES(?,?,?,?,?)`, [uid(), "brief", JSON.stringify(input), JSON.stringify(out), nowIso()]);
-    return { ok: true, data: out };
+    return { ok: true };
   } catch (e) {
     return fail(e);
   }
 }
 
 export async function saveProfile(text: string) {
+  await requireAdmin();
   await setSetting("brand_profile", text);
   revalidatePath("/settings");
 }
 
 export async function extendMetaToken(): Promise<Result> {
   try {
+    await requireAdmin();
     const r = await exchangeLongToken();
     revalidatePath("/settings");
     return { ok: true, message: `Token extended for ${r.expiresInDays} days` };
@@ -200,6 +183,7 @@ export async function extendMetaToken(): Promise<Result> {
 
 export async function saveBackground(input: { kind: "upload" | "url" | "default" | "none"; data?: string; url?: string; dim?: number }): Promise<Result> {
   try {
+    await requireAdmin();
     if (input.kind === "upload") {
       if (!input.data || !/^data:image\/(jpeg|png|webp);base64,/.test(input.data)) return { ok: false, error: "Pick a JPG, PNG or WebP image" };
       if (input.data.length > 3_500_000) return { ok: false, error: "Image is too large" };
@@ -220,6 +204,7 @@ export async function saveBackground(input: { kind: "upload" | "url" | "default"
 }
 
 export async function saveDim(dim: number, blur?: number) {
+  await requireAdmin();
   await setSetting("bg_dim", String(Math.max(0, Math.min(90, Math.round(dim)))));
   if (typeof blur === "number") await setSetting("bg_blur", String(Math.max(0, Math.min(20, Math.round(blur)))));
   revalidatePath("/", "layout");

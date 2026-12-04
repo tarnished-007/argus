@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Search, Building2, Bookmark, Store, Newspaper, Calculator, Sparkles, Settings, Menu, X } from "lucide-react";
+import { LayoutDashboard, Search, Building2, Bookmark, Store, Newspaper, Calculator, Sparkles, Settings, Menu, X, Activity } from "lucide-react";
+import { useIsAdmin } from "./RoleProvider";
 import clsx from "clsx";
 import Logo from "./Logo";
 
@@ -12,6 +13,7 @@ const NAV = [
   { section: "Research" },
   { href: "/ads", label: "Ads Finder", icon: Search },
   { href: "/brands", label: "Competitors", icon: Building2 },
+  { href: "/activity", label: "Activity Feed", icon: Activity },
   { href: "/native", label: "Native Ads", icon: Newspaper },
   { href: "/stores", label: "Store Spy", icon: Store },
   { section: "Create" },
@@ -25,10 +27,11 @@ const NAV = [
 export default function Sidebar() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const admin = useIsAdmin();
   if (path === "/login") return null;
   const nav = (
     <nav className="flex flex-col gap-1">
-      {NAV.map((n, i) =>
+      {NAV.filter((n) => admin || !("href" in n && n.href === "/settings") && !("section" in n && n.section === "System")).map((n, i) =>
         "section" in n ? (
           <div key={i} className="mb-1 mt-5 px-3 text-[11px] font-medium text-muted first:mt-0">{n.section}</div>
         ) : (
@@ -55,7 +58,7 @@ export default function Sidebar() {
       <aside className="glass sticky top-3 my-3 ml-3 hidden h-[calc(100vh-24px)] w-60 shrink-0 flex-col gap-8 overflow-y-auto rounded-3xl p-5 md:flex">
         <div className="px-1"><Logo sub={false} /></div>
         {nav}
-        <div className="mt-auto flex items-center gap-2 px-2 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-lime shadow-[0_0_8px_#d6ff41]" /> Tracking daily</div>
+        <div className="mt-auto flex items-center gap-2 px-2 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-lime shadow-[0_0_8px_#d6ff41]" /> {admin ? "Tracking daily" : "View only"}</div>
       </aside>
       <div className="glass fixed inset-x-3 top-3 z-30 flex items-center justify-between rounded-2xl px-4 py-2.5 md:hidden">
         <Logo sub={false} />

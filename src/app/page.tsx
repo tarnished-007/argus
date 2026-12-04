@@ -1,3 +1,4 @@
+import { isAdmin } from "@/lib/role";
 import Link from "next/link";
 import { ArrowRight, Check, Circle } from "lucide-react";
 import { all, one } from "@/lib/db";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 const SELECT = `SELECT ads.*, saved.saved_at FROM ads LEFT JOIN saved ON saved.ad_id = ads.id`;
 
 export default async function Dashboard() {
-  const conn = await connections();
+  const [conn, admin] = await Promise.all([connections(), isAdmin()]);
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
   const fortnight = new Date(Date.now() - 14 * 86400000).toISOString();
   const [counts, winners, rising, perBrand, formats] = await Promise.all([
@@ -36,7 +37,6 @@ export default async function Dashboard() {
   const setup = [
     { done: conn.meta, label: "Connect the Meta Ad Library API (free, EU/UK ads)", href: "/settings" },
     { done: conn.apify, label: "Connect Apify (US ads with videos)", href: "/settings" },
-    { done: conn.claude, label: "Connect Claude (ad breakdowns, hooks and briefs)", href: "/settings" },
     { done: (counts?.brands ?? 0) > 0, label: "Add competitors to your watchlist", href: "/brands" },
   ];
   const setupLeft = setup.filter((s) => !s.done).length;
@@ -46,7 +46,7 @@ export default async function Dashboard() {
       <div className="mb-3 inline-flex rounded-full inner px-3 py-1 text-xs text-sub">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}</div>
       <PageHeader title="What's winning" accent="right now." sub="What your competitors are running, and which ads are worth learning from." />
 
-      {setupLeft > 0 && (
+      {admin && setupLeft > 0 && (
         <div className="card mb-6 p-5">
           <div className="mb-3 text-sm font-semibold">Get set up · {setup.length - setupLeft} of {setup.length} done</div>
           <ul className="grid gap-2 md:grid-cols-2">

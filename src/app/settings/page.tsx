@@ -1,7 +1,7 @@
 import { Check, X } from "lucide-react";
 import { metaStatus } from "@/lib/meta";
 import { apifyEnabled } from "@/lib/apify";
-import { brandProfile, claudeEnabled, MODEL } from "@/lib/claude";
+import { brandProfile } from "@/lib/claude";
 import { PageHeader } from "@/components/ui";
 import { BackgroundForm, ExtendToken, ProfileForm } from "@/components/SettingsForms";
 import { background } from "@/lib/background";
@@ -34,9 +34,9 @@ export default async function SettingsPage() {
           {process.env.META_APP_ID && process.env.META_ACCESS_TOKEN ? <ExtendToken /> : null}
         </Row>
         <Row ok={apifyEnabled()} title="Apify Ad Library scraper" detail="Every country incl. the US, with videos, images and the number of versions. About $0.75 per 1,000 ads." vars="APIFY_TOKEN · APIFY_ACTOR (optional)" />
-        <Row ok={claudeEnabled()} title="Claude" detail={`Ad breakdowns, hooks and briefs. Model: ${MODEL}.`} vars="ANTHROPIC_API_KEY" />
         <Row ok={!!process.env.TURSO_DATABASE_URL} title="Database" detail={process.env.TURSO_DATABASE_URL ? "Cloud database connected." : "Using a local file. Add a Turso database for the online version."} vars="TURSO_DATABASE_URL · TURSO_AUTH_TOKEN" />
-        <Row ok={!!process.env.APP_PASSWORD} title="Password" detail="Keeps the app private." vars="APP_PASSWORD" />
+        <Row ok={!!process.env.APP_PASSWORD} title="Password" detail="Keeps the app private. Your password can change everything." vars="APP_PASSWORD" />
+        <Row ok={!!process.env.VIEWER_PASSWORD} title="View-only password" detail="For the client: can browse every page, can't add, edit or delete anything or open Settings." vars="VIEWER_PASSWORD" />
       </div>
 
       <div className="card mt-6 p-5">
@@ -47,7 +47,7 @@ export default async function SettingsPage() {
 
       <div className="card mt-6 p-5">
         <div className="font-semibold">Our brand profile</div>
-        <p className="sub mb-3">Claude uses this when adapting competitor ads and writing hooks and briefs.</p>
+        <p className="sub mb-3">Added to every Copy prompt for Claude button, so Claude knows the brand when adapting ads and writing hooks and briefs.</p>
         <ProfileForm initial={profile} />
       </div>
     </div>
