@@ -1,1 +1,1 @@
-export const APP_NAME = "Ad Radar";
+export const APP_NAME = "Argus";

@@ -1,4 +1,4 @@
-# Ad Radar
+# Argus
 
 Private competitor-ad research and creative tool.
 
