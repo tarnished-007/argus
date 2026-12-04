@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { all } from "@/lib/db";
 import type { Brand } from "@/lib/types";
-import { AddBrand, DeleteBrand, RefreshBrand } from "@/components/BrandForms";
+import { AddBrand, DeleteBrand, EditBrand, RefreshBrand } from "@/components/BrandForms";
 import { Empty, PageHeader, fmtDate } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +60,7 @@ export default async function BrandsPage() {
               <div><div className="text-lg font-semibold text-fg tabular-nums">{b.longest ? Math.round((Date.now() - new Date(b.longest).getTime()) / 86400000) : 0}d</div>oldest live</div>
             </div>
             <div className="flex items-start gap-2">
+              <EditBrand brand={b} />
               <RefreshBrand id={b.id} pending={!!b.pending_run} />
               <DeleteBrand id={b.id} />
             </div>

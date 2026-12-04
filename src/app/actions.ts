@@ -9,6 +9,9 @@ import { adAsReference, analyzeAd, generateBrief, generateHooks } from "@/lib/cl
 import type { Ad, Brand } from "@/lib/types";
 
 type Result<T = unknown> = { ok: true; data?: T; message?: string } | { ok: false; error: string };
+// Accepts plain IDs or pasted Ad Library / Facebook URLs ("...view_all_page_id=123...") and keeps only the numbers.
+const cleanPageIds = (raw: string) =>
+  [...new Set(raw.split(/[\s,;]+/).map((x) => (x.match(/view_all_page_id=(\d+)/)?.[1] ?? x.match(/\d{5,}/)?.[0] ?? "")).filter(Boolean))].join(",");
 const fail = (e: unknown): { ok: false; error: string } => ({ ok: false, error: e instanceof Error ? e.message : String(e) });
 
 export async function toggleSave(adId: string) {
@@ -27,7 +30,7 @@ export async function addBrand(form: FormData): Promise<Result> {
   try {
     const name = String(form.get("name") || "").trim();
     if (!name) return { ok: false, error: "Name is required" };
-    const pageIds = String(form.get("page_ids") || "").replace(/\s/g, "");
+    const pageIds = cleanPageIds(String(form.get("page_ids") || ""));
     const domain = cleanDomain(String(form.get("domain") || ""));
     await run(
       `INSERT INTO brands(id, name, page_ids, search_terms, domain, countries, category, is_own, created_at) VALUES(?,?,?,?,?,?,?,?,?)`,
@@ -43,10 +46,14 @@ export async function addBrand(form: FormData): Promise<Result> {
 
 export async function updateBrand(id: string, form: FormData): Promise<Result> {
   try {
-    await run(`UPDATE brands SET name=?, page_ids=?, search_terms=?, domain=?, countries=?, category=? WHERE id=?`, [
-      String(form.get("name") || ""), String(form.get("page_ids") || "").replace(/\s/g, ""), String(form.get("search_terms") || ""),
-      cleanDomain(String(form.get("domain") || "")), String(form.get("countries") || "US").toUpperCase(), String(form.get("category") || ""), id,
+    const name = String(form.get("name") || "").trim();
+    if (!name) return { ok: false, error: "Name is required" };
+    const domain = cleanDomain(String(form.get("domain") || ""));
+    await run(`UPDATE brands SET name=?, page_ids=?, search_terms=?, domain=?, countries=?, category=?, is_own=? WHERE id=?`, [
+      name, cleanPageIds(String(form.get("page_ids") || "")), String(form.get("search_terms") || "").trim(),
+      domain, String(form.get("countries") || "US").toUpperCase().replace(/\s/g, ""), String(form.get("category") || "").trim(), form.get("is_own") ? 1 : 0, id,
     ]);
+    if (domain) await run(`INSERT INTO stores(domain, name) VALUES(?, ?) ON CONFLICT(domain) DO NOTHING`, [domain, name]);
     revalidatePath("/brands");
     return { ok: true };
   } catch (e) {
