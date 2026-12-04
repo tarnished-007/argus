@@ -3,7 +3,8 @@ import { metaStatus } from "@/lib/meta";
 import { apifyEnabled } from "@/lib/apify";
 import { brandProfile } from "@/lib/claude";
 import { PageHeader } from "@/components/ui";
-import { BackgroundForm, ExtendToken, ProfileForm } from "@/components/SettingsForms";
+import { BackgroundForm, ExtendToken, ProfileForm, RefreshForm } from "@/components/SettingsForms";
+import { getSetting, one } from "@/lib/db";
 import { background } from "@/lib/background";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,8 @@ export default async function SettingsPage() {
   const meta = await metaStatus();
   const profile = await brandProfile();
   const bg = await background();
+  const refreshDays = Number((await getSetting("refresh_days")) ?? 7);
+  const brandCount = (await one<{ n: number }>(`SELECT COUNT(*) n FROM brands`))?.n ?? 0;
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader title="Settings" sub="Keys live in the hosting settings (Vercel → Project → Settings → Environment Variables), never in the app itself." />
@@ -37,6 +40,12 @@ export default async function SettingsPage() {
         <Row ok={!!process.env.TURSO_DATABASE_URL} title="Database" detail={process.env.TURSO_DATABASE_URL ? "Cloud database connected." : "Using a local file. Add a Turso database for the online version."} vars="TURSO_DATABASE_URL · TURSO_AUTH_TOKEN" />
         <Row ok={!!process.env.APP_PASSWORD} title="Password" detail="Keeps the app private. Your password can change everything." vars="APP_PASSWORD" />
         <Row ok={!!process.env.VIEWER_PASSWORD} title="View-only password" detail="For the client: can browse every page, can't add, edit or delete anything or open Settings." vars="VIEWER_PASSWORD" />
+      </div>
+
+      <div className="card mt-6 p-5">
+        <div className="font-semibold">Competitor auto-refresh</div>
+        <p className="sub mb-3">How often Argus re-scrapes every competitor&apos;s ads. Apify charges per ad scraped, so less often saves credit. Store Spy is free and refreshes daily.</p>
+        <RefreshForm days={refreshDays} brands={brandCount} />
       </div>
 
       <div className="card mt-6 p-5">

@@ -18,9 +18,9 @@ export function PageHeader({ title, accent, sub, children }: { title: string; ac
 export function Stat({ label, value, hint, accent }: { label: string; value: React.ReactNode; hint?: string; accent?: boolean }) {
   return (
     <div className={clsx("card p-4", accent && "accent-lime")}>
-      <div className={clsx("text-xs font-medium", accent ? "text-lime-ink/70" : "text-muted")}>{label}</div>
+      <div className={clsx("text-xs font-medium", accent ? "text-lime-ink/75" : "text-muted")}>{label}</div>
       <div className="mt-1 text-2xl font-semibold tabular-nums tracking-tight">{value}</div>
-      {hint && <div className={clsx("mt-1 text-xs", accent ? "text-lime-ink/60" : "text-muted")}>{hint}</div>}
+      {hint && <div className={clsx("mt-1 text-xs", accent ? "text-lime-ink/70 font-medium" : "text-muted")}>{hint}</div>}
     </div>
   );
 }

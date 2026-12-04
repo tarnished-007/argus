@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { extendMetaToken, saveBackground, saveDim, saveProfile } from "@/app/actions";
+import { extendMetaToken, saveBackground, saveDim, saveProfile, saveRefreshDays } from "@/app/actions";
 
 export function ExtendToken() {
   const [msg, setMsg] = useState("");
@@ -13,6 +13,25 @@ export function ExtendToken() {
         {pending && <Loader2 size={14} className="animate-spin" />} Extend to 60 days
       </button>
       {msg && <span className="text-xs text-muted">{msg}</span>}
+    </div>
+  );
+}
+
+const REFRESH = [[1, "Every day"], [3, "Every 3 days"], [7, "Every week"], [14, "Every 2 weeks"], [0, "Off (manual only)"]] as const;
+
+export function RefreshForm({ days, brands }: { days: number; brands: number }) {
+  const [d, setD] = useState(days);
+  const [pending, start] = useTransition();
+  const runs = d ? 30 / d : 0;
+  const ads = Math.round(brands * 150 * runs);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <select className="input w-auto" value={d} disabled={pending} onChange={(e) => { const v = Number(e.target.value); setD(v); start(() => saveRefreshDays(v)); }}>
+        {REFRESH.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      <span className="text-xs text-muted">
+        {d ? <>About {ads.toLocaleString("en-US")} ads a month for {brands} competitors ≈ <b className="text-fg">${((ads / 1000) * 0.75).toFixed(2)}</b> of Apify credit (the free plan gives $5 a month).</> : "Competitors only refresh when you press Refresh."}
+      </span>
     </div>
   );
 }

@@ -164,6 +164,12 @@ export async function saveAnalysis(adId: string, text: string): Promise<Result> 
   }
 }
 
+export async function saveRefreshDays(days: number) {
+  await requireAdmin();
+  await setSetting("refresh_days", String([0, 1, 3, 7, 14].includes(days) ? days : 7));
+  revalidatePath("/settings");
+}
+
 export async function saveProfile(text: string) {
   await requireAdmin();
   await setSetting("brand_profile", text);

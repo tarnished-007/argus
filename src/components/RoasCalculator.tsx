@@ -83,9 +83,9 @@ export default function RoasCalculator() {
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="card accent-lime p-5">
-            <div className="text-xs text-white/60">Break-even ROAS</div>
+            <div className="text-xs font-medium text-lime-ink/75">Break-even ROAS</div>
             <div className="mt-1 text-4xl font-semibold tabular-nums">{Number.isFinite(r.beRoas) ? r.beRoas.toFixed(2) : "∞"}</div>
-            <div className="mt-1 text-xs text-white/50">Below this, every sale loses money</div>
+            <div className="mt-1 text-xs font-medium text-lime-ink/70">Below this, every sale loses money</div>
           </div>
           <div className="card p-5">
             <div className="text-xs text-muted">Max cost per purchase</div>
