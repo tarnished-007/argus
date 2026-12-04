@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
+import { APP_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "Ad Radar",
+  title: APP_NAME,
   description: "Competitor ad intelligence and creative tools",
 };
 

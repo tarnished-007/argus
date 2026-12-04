@@ -42,7 +42,7 @@ export default async function StoresPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-7xl">
-      <PageHeader title="Store Spy" sub="See a competitor's full catalogue, prices, discounts and new launches. Refresh it regularly and Ad Radar logs every price change." />
+      <PageHeader title="Store Spy" sub="See a competitor's full catalogue, prices, discounts and new launches. Refresh it regularly and every price change gets logged." />
       <AddStore />
       {stores.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-1 text-sm">

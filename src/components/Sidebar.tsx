@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LayoutDashboard, Search, Building2, Bookmark, Store, Newspaper, Calculator, Sparkles, Settings, Menu, X, Radar } from "lucide-react";
 import clsx from "clsx";
+import { APP_NAME } from "@/lib/brand";
 
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -52,7 +53,7 @@ export default function Sidebar() {
         <Radar size={18} className="text-white" />
       </div>
       <div>
-        <div className="text-[15px] font-semibold text-white">Ad Radar</div>
+        <div className="text-[15px] font-semibold text-white">{APP_NAME}</div>
         <div className="text-[11px] text-white/40">Creative intelligence</div>
       </div>
     </div>

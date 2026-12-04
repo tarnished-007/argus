@@ -25,7 +25,7 @@ export default async function BrandsPage() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageHeader title="Competitors" sub="Your watchlist. Refresh a brand to pull every live ad. Ad Radar remembers when each ad first appeared, so you see what is new and what got switched off." />
+      <PageHeader title="Competitors" sub="Your watchlist. Refresh a brand to pull every live ad. The app remembers when each ad first appeared, so you see what is new and what got switched off." />
       <AddBrand />
       <details className="mt-3 text-sm text-muted">
         <summary className="cursor-pointer select-none">How do I find a brand&apos;s Facebook Page ID?</summary>
