@@ -99,7 +99,7 @@ const SCHEMA = [
 
 export function db(): Client {
   if (!client) {
-    const url = process.env.TURSO_DATABASE_URL || "file:adradar.db";
+    const url = process.env.TURSO_DATABASE_URL || "file:argus.db";
     client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN });
   }
   return client;

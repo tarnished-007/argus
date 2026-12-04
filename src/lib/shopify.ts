@@ -26,7 +26,7 @@ export async function syncStore(domainInput: string, name?: string) {
   try {
     for (let page = 1; page <= 8; page++) {
       const res = await fetch(`https://${domain}/products.json?limit=250&page=${page}`, {
-        headers: { "user-agent": "Mozilla/5.0 (compatible; AdRadar/1.0)" },
+        headers: { "user-agent": "Mozilla/5.0 (compatible; Argus/1.0)" },
         cache: "no-store",
       });
       if (!res.ok) throw new Error(page === 1 ? `This store did not share its catalogue (HTTP ${res.status}). It may not be on Shopify.` : "stop");

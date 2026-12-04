@@ -6,6 +6,7 @@ Private competitor-ad research tool built by Sohaib for his Oh My Block creative
 - NEVER use a Claude/Anthropic API key, and never suggest buying the API. Every AI feature is a "Copy prompt for Claude" button that copies a ready prompt for Sohaib to paste into his own Claude app, with an optional box to paste the answer back. Prompt builders live in `src/lib/prompts.ts`.
 - Never print, log, commit or paste secret values (passwords, tokens). Sohaib types secrets himself, into Vercel or a masked PowerShell prompt.
 - No em dashes in UI copy or messages. Plain, casual wording.
+- The app is called Argus, never AdRadar / ad-radar (old name). Use Argus in all new code, copy and names.
 - Never show the name "OPSIS Motion" anywhere; the client (Jules) uses this app.
 - Sohaib adds competitors himself. Ads Finder is his main need right now; ROAS Calculator, Swipe File and Hook & Brief Lab can wait.
 - Keep NYX branding (see below). Copy only NYX's look, not its screens.
@@ -13,7 +14,7 @@ Private competitor-ad research tool built by Sohaib for his Oh My Block creative
 
 ## Stack
 - Next.js 15 App Router + TypeScript + Tailwind v4, server actions, recharts, lucide-react.
-- Database: Turso (libsql). Local dev uses `file:adradar.db` when TURSO_* are empty.
+- Database: Turso (libsql). Local dev uses `file:argus.db` when TURSO_* are empty.
 - Hosting: Vercel project `tarnished2/ad-radar` (Hobby plan). GitHub repo `tarnished-007/ad-radar`, branch `main`. Vercel is NOT connected to GitHub, so pushing does not deploy; deploy with the CLI.
 - Domain: Cloudflare DNS, CNAME `argus` -> `cname.vercel-dns.com` (DNS only). Old URL ad-radar-amber.vercel.app still works.
 - Crons (vercel.json): `/api/cron` 05:00 UTC daily, `/api/cron?collect=1` 05:30 UTC (collects finished Apify runs).
