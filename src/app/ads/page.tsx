@@ -4,6 +4,7 @@ import type { AdWithSaved, Brand } from "@/lib/types";
 import AdCard from "@/components/AdCard";
 import LiveSearch from "@/components/LiveSearch";
 import { Empty, PageHeader } from "@/components/ui";
+import { isAdmin } from "@/lib/role";
 
 export const dynamic = "force-dynamic";
 type SP = Record<string, string | undefined>;
@@ -36,7 +37,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
   return (
     <div className="mx-auto max-w-7xl">
       <PageHeader title="Ads Finder" sub="Every ad is ranked by a winning score: how long it has run, how many versions the brand made, whether it is still live, and its EU reach." />
-      <LiveSearch />
+      {(await isAdmin()) && <LiveSearch />}
 
       <form className="mt-4 flex flex-wrap items-end gap-2" action="/ads">
         <input type="hidden" name="scope" value={scope} />

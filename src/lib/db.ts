@@ -95,6 +95,56 @@ const SCHEMA = [
     output TEXT,
     created_at TEXT
   )`,
+  // Several free Apify accounts; Argus uses the first one that still has credit.
+  `CREATE TABLE IF NOT EXISTS apify_keys (
+    id TEXT PRIMARY KEY,
+    label TEXT,
+    token TEXT,
+    username TEXT,
+    position INTEGER DEFAULT 0,
+    used_usd REAL,
+    max_usd REAL,
+    cycle_end TEXT,
+    checked_at TEXT,
+    empty_until TEXT,
+    last_error TEXT,
+    last_used_at TEXT,
+    created_at TEXT
+  )`,
+  // Client visits for the bell (one row per visit, a new one after 3 quiet hours).
+  `CREATE TABLE IF NOT EXISTS visits (
+    id TEXT PRIMARY KEY,
+    started_at TEXT,
+    last_at TEXT,
+    pages TEXT DEFAULT '[]',
+    device TEXT,
+    place TEXT,
+    seen INTEGER DEFAULT 0
+  )`,
+  `CREATE INDEX IF NOT EXISTS visits_last ON visits(last_at DESC)`,
+  // Claude connector sign-in (OAuth). Codes and tokens are stored as SHA-256 hashes only.
+  `CREATE TABLE IF NOT EXISTS oauth_clients (
+    client_id TEXT PRIMARY KEY,
+    name TEXT,
+    redirect_uris TEXT,
+    created_at TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS oauth_codes (
+    code_hash TEXT PRIMARY KEY,
+    client_id TEXT,
+    redirect_uri TEXT,
+    challenge TEXT,
+    resource TEXT,
+    expires_at TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS oauth_tokens (
+    token_hash TEXT PRIMARY KEY,
+    kind TEXT,
+    client_id TEXT,
+    grant_id TEXT,
+    expires_at TEXT,
+    created_at TEXT
+  )`,
 ];
 
 export function db(): Client {

@@ -6,6 +6,7 @@ import { LayoutDashboard, Search, Building2, Bookmark, Store, Newspaper, Calcula
 import { useIsAdmin } from "./RoleProvider";
 import clsx from "clsx";
 import Logo from "./Logo";
+import VisitBell from "./VisitBell";
 
 const NAV = [
   { section: "Overview" },
@@ -28,7 +29,7 @@ export default function Sidebar() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const admin = useIsAdmin();
-  if (path === "/login") return null;
+  if (path === "/login" || path.startsWith("/oauth")) return null;
   const nav = (
     <nav className="flex flex-col gap-1">
       {NAV.filter((n) => admin || !("href" in n && n.href === "/settings") && !("section" in n && n.section === "System")).map((n, i) =>
@@ -56,13 +57,16 @@ export default function Sidebar() {
   return (
     <>
       <aside className="glass sticky top-3 my-3 ml-3 hidden h-[calc(100vh-24px)] w-60 shrink-0 flex-col gap-8 overflow-y-auto rounded-3xl p-5 md:flex">
-        <div className="px-1"><Logo sub={false} /></div>
+        <div className="flex items-center justify-between gap-2 px-1"><Logo sub={false} />{admin && <VisitBell />}</div>
         {nav}
         <div className="mt-auto flex items-center gap-2 px-2 text-xs text-muted"><span className="h-2 w-2 rounded-full bg-lime shadow-[0_0_8px_#d6ff41]" /> {admin ? "Tracking daily" : "View only"}</div>
       </aside>
       <div className="glass fixed inset-x-3 top-3 z-30 flex items-center justify-between rounded-2xl px-4 py-2.5 md:hidden">
         <Logo sub={false} />
-        <button onClick={() => setOpen(!open)} className="text-fg" aria-label="Menu">{open ? <X /> : <Menu />}</button>
+        <div className="flex items-center gap-2">
+          {admin && <VisitBell onClick={() => setOpen(false)} />}
+          <button onClick={() => setOpen(!open)} className="text-fg" aria-label="Menu">{open ? <X /> : <Menu />}</button>
+        </div>
       </div>
       {open && <div className="fixed inset-0 z-20 overflow-y-auto bg-canvas/95 px-4 pb-8 pt-24 backdrop-blur-xl md:hidden">{nav}</div>}
     </>

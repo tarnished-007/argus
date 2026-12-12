@@ -2,7 +2,7 @@ import { all, batch, nowIso, one, run } from "./db";
 import { winningScore } from "./score";
 import type { Ad, Brand } from "./types";
 import { EU_COUNTRIES, metaSearch, metaToken } from "./meta";
-import { adLibraryUrl, apifyEnabled, apifyItems, apifyRun, apifyStart } from "./apify";
+import { adLibraryUrl, apifyItems, apifyReady, apifyRun, apifyStart } from "./apify";
 
 /** Insert or update ads. Keeps first_seen so we know when an ad first appeared. */
 export async function upsertAds(ads: Partial<Ad>[], brandId: string | null) {
@@ -80,7 +80,7 @@ export async function syncBrand(brand: Brand): Promise<SyncResult> {
     }
   }
 
-  if (apifyEnabled()) {
+  if (await apifyReady()) {
     const scrapeCountries = countries.filter((c) => c !== "EU");
     const urls = (scrapeCountries.length ? scrapeCountries : ["US"]).flatMap((country) =>
       pageIds.length ? pageIds.map((pageId) => adLibraryUrl({ pageId, country })) : [adLibraryUrl({ query: brand.search_terms || brand.name, country })],
@@ -108,8 +108,14 @@ export async function checkBrandRun(brandId: string): Promise<SyncResult> {
   const r = await apifyRun(brand.pending_run);
   if (["READY", "RUNNING"].includes(r.status)) return { status: "pending", message: "Still scraping…" };
   await run(`UPDATE brands SET pending_run = NULL WHERE id = ?`, [brandId]);
-  if (r.status !== "SUCCEEDED") return { status: "error", message: `Scrape ${r.status.toLowerCase()}` };
-  const ads = await apifyItems(r.datasetId);
+  if (r.status !== "SUCCEEDED") {
+    // A run can stop half way (for example when the account runs out of credit). Keep what it found.
+    const partial = await apifyItems(r.datasetId, r.keyId).catch(() => []);
+    if (!partial.length) return { status: "error", message: `Scrape ${r.status.toLowerCase()}` };
+    await upsertAds(partial, brandId);
+    return { status: "done", message: `Scrape stopped early (${r.status.toLowerCase()}), kept ${partial.length} ads`, added: partial.length };
+  }
+  const ads = await apifyItems(r.datasetId, r.keyId);
   await upsertAds(ads, brandId);
   await markMissingEnded(brandId, ads.map((a) => a.id!));
   return { status: "done", message: `Found ${ads.length} live ads`, added: ads.length };

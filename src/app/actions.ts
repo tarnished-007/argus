@@ -3,9 +3,12 @@ import { revalidatePath } from "next/cache";
 import { nowIso, one, run, setSetting, uid } from "@/lib/db";
 import { checkBrandRun, syncBrand, upsertAds } from "@/lib/ingest";
 import { exchangeLongToken, metaSearch, EU_COUNTRIES, metaToken } from "@/lib/meta";
-import { adLibraryUrl, apifyEnabled, apifyItems, apifyRun, apifyStart } from "@/lib/apify";
+import { adLibraryUrl, apifyItems, apifyReady, apifyRun, apifyStart } from "@/lib/apify";
 import { cleanDomain, syncStore } from "@/lib/shopify";
 import { requireAdmin } from "@/lib/role";
+import { addKey, checkAllKeys, moveKey, removeKey, renameKey } from "@/lib/apifyKeys";
+import { markAllSeen } from "@/lib/visits";
+import { disconnectAll } from "@/lib/oauth";
 import type { Brand } from "@/lib/types";
 
 type Result<T = unknown> = { ok: true; data?: T; message?: string } | { ok: false; error: string };
@@ -100,6 +103,7 @@ export async function pollBrand(id: string): Promise<Result> {
 /** Live keyword search in the Ad Library. */
 export async function liveSearch(query: string, country: string): Promise<Result<{ ids?: string[]; runId?: string }>> {
   try {
+    await requireAdmin(); // live searches can spend Apify credit
     if (!query.trim()) return { ok: false, error: "Type something to search" };
     const c = country.toUpperCase();
     if (c !== "US" && (await metaToken())) {
@@ -107,7 +111,7 @@ export async function liveSearch(query: string, country: string): Promise<Result
       await upsertAds(ads, null);
       return { ok: true, data: { ids: ads.map((a) => a.id!) }, message: `${ads.length} ads from the official Meta API` };
     }
-    if (apifyEnabled()) {
+    if (await apifyReady()) {
       const runId = await apifyStart([adLibraryUrl({ query, country: c === "EU" ? "ALL" : c })], 120);
       return { ok: true, data: { runId }, message: "Scraping the Ad Library…" };
     }
@@ -119,10 +123,11 @@ export async function liveSearch(query: string, country: string): Promise<Result
 
 export async function pollSearch(runId: string): Promise<Result<{ ids?: string[]; status: string }>> {
   try {
+    await requireAdmin();
     const r = await apifyRun(runId);
     if (["READY", "RUNNING"].includes(r.status)) return { ok: true, data: { status: "pending" } };
     if (r.status !== "SUCCEEDED") return { ok: false, error: `Search ${r.status.toLowerCase()}` };
-    const ads = await apifyItems(r.datasetId);
+    const ads = await apifyItems(r.datasetId, r.keyId);
     await upsertAds(ads, null);
     return { ok: true, data: { status: "done", ids: ads.map((a) => a.id!) }, message: `${ads.length} ads found` };
   } catch (e) {
@@ -214,4 +219,76 @@ export async function saveDim(dim: number, blur?: number) {
   await setSetting("bg_dim", String(Math.max(0, Math.min(90, Math.round(dim)))));
   if (typeof blur === "number") await setSetting("bg_blur", String(Math.max(0, Math.min(20, Math.round(blur)))));
   revalidatePath("/", "layout");
+}
+
+/* ---------- Apify accounts ---------- */
+
+export async function addApifyKeyAction(token: string, label: string): Promise<Result> {
+  try {
+    await requireAdmin();
+    const k = await addKey(token, label);
+    revalidatePath("/settings");
+    return { ok: true, message: k.left !== null ? `Added ${k.label}: $${k.left.toFixed(2)} left this month` : `Added ${k.label}` };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function removeApifyKeyAction(id: string): Promise<Result> {
+  try {
+    await requireAdmin();
+    await removeKey(id);
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function moveApifyKeyAction(id: string, dir: -1 | 1): Promise<Result> {
+  try {
+    await requireAdmin();
+    await moveKey(id, dir === -1 ? -1 : 1);
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function renameApifyKeyAction(id: string, label: string): Promise<Result> {
+  try {
+    await requireAdmin();
+    await renameKey(id, label);
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function checkApifyKeysAction(): Promise<Result> {
+  try {
+    await requireAdmin();
+    await checkAllKeys();
+    revalidatePath("/settings");
+    return { ok: true, message: "Credit checked" };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ---------- Client visits (bell) ---------- */
+
+export async function markVisitsSeen() {
+  await requireAdmin();
+  await markAllSeen();
+}
+
+/* ---------- Claude connector ---------- */
+
+export async function disconnectClaudeAction() {
+  await requireAdmin();
+  await disconnectAll();
+  revalidatePath("/settings");
 }

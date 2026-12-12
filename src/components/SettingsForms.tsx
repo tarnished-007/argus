@@ -19,7 +19,7 @@ export function ExtendToken() {
 
 const REFRESH = [[1, "Every day"], [3, "Every 3 days"], [7, "Every week"], [14, "Every 2 weeks"], [0, "Off (manual only)"]] as const;
 
-export function RefreshForm({ days, brands }: { days: number; brands: number }) {
+export function RefreshForm({ days, brands, accounts = 1 }: { days: number; brands: number; accounts?: number }) {
   const [d, setD] = useState(days);
   const [pending, start] = useTransition();
   const runs = d ? 30 / d : 0;
@@ -30,7 +30,7 @@ export function RefreshForm({ days, brands }: { days: number; brands: number }) 
         {REFRESH.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
       <span className="text-xs text-muted">
-        {d ? <>About {ads.toLocaleString("en-US")} ads a month for {brands} competitors ≈ <b className="text-fg">${((ads / 1000) * 0.75).toFixed(2)}</b> of Apify credit (the free plan gives $5 a month).</> : "Competitors only refresh when you press Refresh."}
+        {d ? <>About {ads.toLocaleString("en-US")} ads a month for {brands} competitors ≈ <b className="text-fg">${((ads / 1000) * 0.75).toFixed(2)}</b> of Apify credit ({accounts} free {accounts === 1 ? "account gives" : "accounts give"} ${accounts * 5} a month).</> : "Competitors only refresh when you press Refresh."}
       </span>
     </div>
   );

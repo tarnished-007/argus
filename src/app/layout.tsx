@@ -5,6 +5,7 @@ import { APP_NAME } from "@/lib/brand";
 import { background } from "@/lib/background";
 import { currentRole } from "@/lib/role";
 import RoleProvider from "@/components/RoleProvider";
+import VisitBeacon from "@/components/VisitBeacon";
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -25,6 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {bg.url && <div aria-hidden className="pointer-events-none fixed inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: `url("${bg.url}")`, filter: `blur(${bg.blur}px)`, transform: `scale(${1 + bg.blur / 150})` }} />}
         <div aria-hidden className="pointer-events-none fixed inset-0 -z-10" style={{ background: `rgba(7,7,6,${bg.dim / 100})` }} />
         <RoleProvider role={role ?? "viewer"}>
+        {role === "viewer" && <VisitBeacon />}
         <div className="flex min-h-screen">
           <Sidebar />
           <main className="min-w-0 flex-1 px-4 pt-24 pb-10 md:px-8 md:pt-8">{children}</main>

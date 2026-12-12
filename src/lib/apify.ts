@@ -1,11 +1,13 @@
 import { classifyLanding } from "./landing";
 import type { Ad } from "./types";
+import { checkKey, isCreditError, keyById, keyState, listKeys, markEmpty, markInvalid, markUsed, noKeyMessage, tokenFor, usableKeys } from "./apifyKeys";
 
-const API = "https://api.apify.com/v2";
+const API = process.env.APIFY_API_BASE || "https://api.apify.com/v2"; // override only for local tests
 const actor = () => (process.env.APIFY_ACTOR || "curious_coder~facebook-ads-library-scraper").replace("/", "~");
 
-export function apifyEnabled() {
-  return !!process.env.APIFY_TOKEN;
+/** At least one Apify account is connected (Vercel key or keys added in Settings). */
+export async function apifyReady() {
+  return (await listKeys()).some((k) => keyState(k) !== "invalid");
 }
 
 export function adLibraryUrl(opts: { pageId?: string; query?: string; country: string; active?: boolean }) {
@@ -25,36 +27,65 @@ export function adLibraryUrl(opts: { pageId?: string; query?: string; country: s
   return `https://www.facebook.com/ads/library/?${p}`;
 }
 
-/** Start a scrape run. Returns the run id; poll with apifyRun(). */
+/**
+ * Start a scrape run on the first Apify account with credit left, moving on to the next account
+ * when Apify refuses for lack of credit. Returns a run reference "<accountId>:<runId>";
+ * poll it with apifyRun(), which reads the results with the same account.
+ */
 export async function apifyStart(urls: string[], count = 100): Promise<string> {
-  const token = process.env.APIFY_TOKEN;
-  if (!token) throw new Error("APIFY_TOKEN missing (see Settings).");
-  const res = await fetch(`${API}/acts/${actor()}/runs?token=${token}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      urls: urls.map((url) => ({ url })),
-      count,
-      limitPerSource: count,
-      scrapeAdDetails: false,
-      "scrapePageAds.activeStatus": "all",
-    }),
-    cache: "no-store",
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(`Apify: ${json?.error?.message || res.statusText}`);
-  return json.data.id as string;
+  const keys = await usableKeys();
+  for (const k of keys) {
+    const res = await fetch(`${API}/acts/${actor()}/runs`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${tokenFor(k)}` },
+      body: JSON.stringify({
+        urls: urls.map((url) => ({ url })),
+        count,
+        limitPerSource: count,
+        scrapeAdDetails: false,
+        "scrapePageAds.activeStatus": "all",
+      }),
+      cache: "no-store",
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json?.data?.id) {
+      await markUsed(k.id);
+      return `${k.id}:${json.data.id}`;
+    }
+    const msg = String(json?.error?.message || res.statusText);
+    if (res.status === 401) { await markInvalid(k.id); continue; }
+    if (isCreditError(res.status, msg, json?.error?.type)) { await markEmpty(k.id); continue; }
+    throw new Error(`Apify: ${msg}`);
+  }
+  throw new Error(await noKeyMessage());
 }
 
-export async function apifyRun(runId: string): Promise<{ status: string; datasetId: string }> {
-  const res = await fetch(`${API}/actor-runs/${runId}?token=${process.env.APIFY_TOKEN}`, { cache: "no-store" });
-  const json = await res.json();
-  if (!res.ok) throw new Error(`Apify: ${json?.error?.message || res.statusText}`);
-  return { status: json.data.status, datasetId: json.data.defaultDatasetId };
+/** Runs started before accounts existed are plain run ids from the Vercel key. */
+async function resolveRef(ref: string) {
+  const i = ref.indexOf(":");
+  const keyId = i > 0 ? ref.slice(0, i) : "env";
+  const runId = i > 0 ? ref.slice(i + 1) : ref;
+  const key = (await keyById(keyId)) || (await listKeys())[0];
+  if (!key) throw new Error("The Apify account that started this scrape was removed.");
+  return { key, runId };
 }
 
-export async function apifyItems(datasetId: string): Promise<Partial<Ad>[]> {
-  const res = await fetch(`${API}/datasets/${datasetId}/items?clean=true&format=json&token=${process.env.APIFY_TOKEN}`, { cache: "no-store" });
+export async function apifyRun(ref: string): Promise<{ status: string; datasetId: string; keyId: string }> {
+  const { key, runId } = await resolveRef(ref);
+  const res = await fetch(`${API}/actor-runs/${runId}`, { headers: { authorization: `Bearer ${tokenFor(key)}` }, cache: "no-store" });
+  const json = await res.json();
+  if (!res.ok) throw new Error(`Apify: ${json?.error?.message || res.statusText}`);
+  const status = json.data.status as string;
+  // A finished run used credit: refresh this account's balance (best effort).
+  if (!["READY", "RUNNING"].includes(status)) await checkKey(key.id).catch(() => null);
+  return { status, datasetId: json.data.defaultDatasetId, keyId: key.id };
+}
+
+export async function apifyItems(datasetId: string, keyId: string): Promise<Partial<Ad>[]> {
+  const key = (await keyById(keyId)) || (await listKeys())[0];
+  if (!key) throw new Error("No Apify account connected.");
+  const res = await fetch(`${API}/datasets/${datasetId}/items?clean=true&format=json`, { headers: { authorization: `Bearer ${tokenFor(key)}` }, cache: "no-store" });
+  if (!res.ok) throw new Error(`Apify: could not read the results (HTTP ${res.status})`);
   const items = (await res.json()) as Record<string, unknown>[];
   return items.map(normalizeApify).filter((a): a is Partial<Ad> => !!a?.id);
 }
